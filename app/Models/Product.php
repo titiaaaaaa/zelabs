@@ -63,6 +63,14 @@ class Product extends Model
         return $this->hasMany(OrderItem::class);
     }
 
+    /**
+     * Boutiques exposant ce produit
+     */
+    public function stores(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(Store::class);
+    }
+
     // =========================================================================
     // Scopes locaux
     // =========================================================================
@@ -83,6 +91,18 @@ class Product extends Model
     public function scopeForClient(Builder $query, int $clientId): Builder
     {
         return $query->where('client_id', $clientId);
+    }
+
+    /**
+     * Produits affectés à une boutique appartenant au client.
+     */
+    public function scopeForClientStore(Builder $query, int $clientId): Builder
+    {
+        return $query
+            ->where('client_id', $clientId)
+            ->whereHas('stores', function (Builder $storeQuery) use ($clientId) {
+                $storeQuery->where('client_id', $clientId);
+            });
     }
 
     /**

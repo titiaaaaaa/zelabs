@@ -7,5 +7,16 @@ export default defineConfig({
             input: ['resources/css/app.css', 'resources/js/app.js'],
             refresh: true,
         }),
+        
     ],
+    server: {
+        host: true,
+        strictPort: true,
+        port: 5173,
+        hmr: {
+            host: 'localhost',
+        },
+        allowedHosts: 'willfully-appraiser-spearmint.ngrok-free.dev'
+    }
+
 });

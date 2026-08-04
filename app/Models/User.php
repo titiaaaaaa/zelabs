@@ -24,14 +24,12 @@ class User extends Authenticatable
     // Constantes de rôles — utiliser ces constantes partout, jamais les chaînes brutes
     // =========================================================================
     public const ROLE_ADMIN          = 'admin';
-    public const ROLE_STOCK_MANAGER  = 'stock_manager';
     public const ROLE_CLOSING_AGENT  = 'closing_agent';
     public const ROLE_DELIVERY_AGENT = 'delivery_agent';
     public const ROLE_CLIENT         = 'client';
 
     public const ROLES = [
         self::ROLE_ADMIN,
-        self::ROLE_STOCK_MANAGER,
         self::ROLE_CLOSING_AGENT,
         self::ROLE_DELIVERY_AGENT,
         self::ROLE_CLIENT,
@@ -57,11 +55,6 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->role === self::ROLE_ADMIN;
-    }
-
-    public function isStockManager(): bool
-    {
-        return $this->role === self::ROLE_STOCK_MANAGER;
     }
 
     public function isClosingAgent(): bool

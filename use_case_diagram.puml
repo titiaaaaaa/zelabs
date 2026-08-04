@@ -1,0 +1,66 @@
+@startuml Use Case Diagram - Zelabs Logistics
+
+left to right direction
+skinparam backgroundcolor transparent
+skinparam packageStyle rectangle
+
+actor "Client Marchand" as Client
+actor "Agent de Closing" as Closer
+actor "Agent de Livraison" as Deliverer
+actor "Gestionnaire de Stock" as StockManager
+actor "Administrateur" as Admin
+
+rectangle "Système Zelabs Logistics" {
+    ' Use Cases pour Client Marchand
+    usecase "Consulter ses propres rapports" as UC_ClientReports
+    usecase "Consulter ses commandes & stocks" as UC_ClientOrders
+    
+    ' Use Cases pour Closing
+    usecase "Consulter les commandes assignées" as UC_ViewOrders
+    usecase "Effectuer le closing (confirmer/refuser)" as UC_CloseOrder
+    
+    ' Use Cases pour Livraison
+    usecase "Gérer/Suivre les livraisons" as UC_ManageDeliveries
+    usecase "Mettre à jour le statut de livraison (Livré, Retourné, Échec)" as UC_UpdateDeliveryStatus
+    
+    ' Use Cases pour Gestionnaire de Stock
+    usecase "Importer des commandes depuis Shopify" as UC_ImportShopify
+    usecase "Gérer le catalogue produits" as UC_ManageProducts
+    usecase "Ajuster les niveaux de stock & alertes" as UC_ManageStocks
+    
+    ' Use Cases pour Administrateur
+    usecase "Gérer les clients marchands" as UC_ManageClients
+    usecase "Gérer les utilisateurs & rôles" as UC_ManageUsers
+    usecase "Consulter les journaux d'audit" as UC_ViewAudit
+    usecase "Consulter les statistiques globales" as UC_GlobalReports
+}
+
+' Relations pour Client
+Client --> UC_ClientReports
+Client --> UC_ClientOrders
+
+' Relations pour Closer
+Closer --> UC_ViewOrders
+Closer --> UC_CloseOrder
+
+' Relations pour Deliverer
+Deliverer --> UC_ManageDeliveries
+Deliverer --> UC_UpdateDeliveryStatus
+
+' Relations pour Stock Manager
+StockManager --> UC_ImportShopify
+StockManager --> UC_ManageProducts
+StockManager --> UC_ManageStocks
+StockManager --> UC_ManageDeliveries
+
+' Relations pour l'Administrateur (Héritage des rôles ou accès direct)
+Admin -up-|> Closer
+Admin -up-|> StockManager
+Admin -up-|> Deliverer
+
+Admin --> UC_ManageClients
+Admin --> UC_ManageUsers
+Admin --> UC_ViewAudit
+Admin --> UC_GlobalReports
+
+@enduml

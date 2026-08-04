@@ -1,0 +1,57 @@
+@startuml Sequence Diagram - Zelabs Order Lifecycle
+
+autonumber
+skinparam backgroundcolor transparent
+
+actor "Marchand / Admin" as Client
+boundary "Shopify API" as Shopify
+control "Zelabs App" as Zelabs
+database "Base de Données" as DB
+actor "Agent de Livraison" as Agent
+
+Client -> Zelabs: Déclencher l'importation (ShopifyImport)
+activate Zelabs
+
+Zelabs -> Shopify: Requête GET /admin/api/orders.json
+activate Shopify
+Shopify --> Zelabs: Retourne les commandes (JSON)
+deactivate Shopify
+
+Zelabs -> DB: Créer Order & OrderItem
+activate DB
+note over DB: Trigger booted() de OrderItem
+DB -> DB: Déduire les quantités de Stock
+DB -> DB: Enregistrer StockMovement (TYPE_OUT)
+DB --> Zelabs: Confirmation d'enregistrement
+deactivate DB
+
+Zelabs --> Client: Affichage des nouvelles commandes importées
+deactivate Zelabs
+
+== Phase de Closing ==
+
+Client -> Zelabs: Passer le statut à 'Confirmée'
+activate Zelabs
+Zelabs -> DB: Mettre à jour le statut de la commande
+DB --> Zelabs: Statut mis à jour
+Zelabs --> Client: Commande confirmée
+deactivate Zelabs
+
+== Phase de Livraison ==
+
+Client -> Zelabs: Assigner agent de livraison & statut 'En livraison'
+activate Zelabs
+Zelabs -> DB: Créer Delivery & lier à l'Order
+DB --> Zelabs: Enregistré
+Zelabs --> Client: Commande en cours de livraison
+deactivate Zelabs
+
+Agent -> Zelabs: Marquer la commande comme 'Livrée'
+activate Zelabs
+Zelabs -> DB: Mettre à jour l'Order & la Delivery (statut 'Livrée')
+Zelabs -> DB: Journaliser l'activité (AuditLog)
+DB --> Zelabs: Succès
+Zelabs --> Agent: Commande livrée avec succès
+deactivate Zelabs
+
+@enduml

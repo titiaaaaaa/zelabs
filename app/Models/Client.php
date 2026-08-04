@@ -10,8 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
-#[Fillable(['name', 'email', 'phone', 'address', 'status', 'shopify_shop_url', 'shopify_access_token'])]
-#[Hidden(['shopify_access_token'])]
+#[Fillable(['name', 'email', 'phone', 'address', 'status'])]
 class Client extends Model
 {
     use HasAuditTrail;
@@ -40,6 +39,14 @@ class Client extends Model
     public function products(): HasMany
     {
         return $this->hasMany(Product::class);
+    }
+
+    /**
+     * Boutiques (Stores) appartenant à ce client
+     */
+    public function stores(): HasMany
+    {
+        return $this->hasMany(Store::class);
     }
 
     /**
@@ -79,11 +86,20 @@ class Client extends Model
     }
 
     /**
-     * Clients avec une boutique Shopify configurée
+     * Clients avec au moins une boutique
+     */
+    public function scopeWithStores(Builder $query): Builder
+    {
+        return $query->whereHas('stores');
+    }
+
+    /**
+     * Clients ayant au moins une boutique connectée à Shopify
      */
     public function scopeWithShopify(Builder $query): Builder
     {
-        return $query->whereNotNull('shopify_shop_url')
-                     ->whereNotNull('shopify_access_token');
+        return $query->whereHas('stores', function (Builder $q) {
+            $q->whereNotNull('shopify_shop_url')->where('shopify_shop_url', '!=', '');
+        });
     }
 }

@@ -20,6 +20,45 @@ class OrderItem extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::created(function (OrderItem $item) {
+            $stock = Stock::where('product_id', $item->product_id)->first();
+            if ($stock) {
+                $stock->removeQuantity($item->quantity);
+                StockMovement::create([
+                    'product_id' => $item->product_id,
+                    'user_id' => auth()->id(),
+                    'type' => StockMovement::TYPE_OUT,
+                    'quantity' => $item->quantity,
+                    'reference_type' => Order::class,
+                    'reference_id' => $item->order_id,
+                    'notes' => "Stock déduit (Création ligne de commande)",
+                ]);
+            }
+        });
+
+        static::deleted(function (OrderItem $item) {
+            $order = $item->order;
+            $cancelledStatuses = [Order::STATUS_CANCELLED, Order::STATUS_REFUSED, Order::STATUS_RETURNED, Order::STATUS_FAILED_DELIVERY];
+            if ($order && !in_array($order->status, $cancelledStatuses)) {
+                $stock = Stock::where('product_id', $item->product_id)->first();
+                if ($stock) {
+                    $stock->addQuantity($item->quantity);
+                    StockMovement::create([
+                        'product_id' => $item->product_id,
+                        'user_id' => auth()->id(),
+                        'type' => StockMovement::TYPE_IN,
+                        'quantity' => $item->quantity,
+                        'reference_type' => Order::class,
+                        'reference_id' => $item->order_id,
+                        'notes' => "Stock restitué (Suppression ligne de commande)",
+                    ]);
+                }
+            }
+        });
+    }
+
     // =========================================================================
     // Relations Eloquent
     // =========================================================================
