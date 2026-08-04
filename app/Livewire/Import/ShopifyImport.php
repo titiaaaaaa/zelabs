@@ -37,6 +37,12 @@ class ShopifyImport extends Component
     {
         // Pré-remplir depuis la config globale
         $this->sheetsRange  = config('zelabs.google_sheets.default_range', 'A2:L1000');
+
+        if (auth()->user()->isClient() && auth()->user()->client_id) {
+            $this->csvClientId = auth()->user()->client_id;
+            $this->simulateClientId = auth()->user()->client_id;
+            $this->sheetsClientId = auth()->user()->client_id;
+        }
     }
 
     // ── Résultats / messages ──────────────────────────────────────────────────

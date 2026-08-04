@@ -1,7 +1,9 @@
 <?php
 
+use App\Livewire\Accueil\AccueilDelivery;
 use App\Livewire\Audit\AuditIndex;
 use App\Livewire\Closing\ClosingAgentDelivery;
+use App\Livewire\CommunityChat;
 use App\Livewire\Dashboard;
 use App\Livewire\Deliveries\DeliveryList;
 use App\Livewire\Import\ShopifyImport;
@@ -9,6 +11,7 @@ use App\Livewire\Clients\ClientList;
 use App\Livewire\Orders\OrderList;
 use App\Livewire\Products\ProductList;
 use App\Livewire\Reports\ReportIndex;
+use App\Livewire\StockManager\StockOrderPreparation;
 use App\Livewire\Stocks\StockList;
 use App\Livewire\Users\UserList;
 use Illuminate\Support\Facades\Route;
@@ -19,23 +22,38 @@ Route::view('/services', 'services')->name('services');
 
 Route::middleware(['auth', 'verified'])->group(function () {
 
-    // Dashboard (admin = stats globales, client = espace personnel)
+    // Dashboard
     Route::get('dashboard', Dashboard::class)->name('dashboard');
 
-    // Catalogue des produits — admin + gestionnaire stock
+    // Chatbot / Communauté Client
+    Route::get('community-chat', CommunityChat::class)
+        ->middleware('role:admin,client,closing_agent,accueil,stock_manager')
+        ->name('community-chat');
+
+    // Catalogue des produits — admin, gestionnaire stock, client, closing
     Route::get('products', ProductList::class)
-        ->middleware('role:admin,closing_agent,client')
+        ->middleware('role:admin,stock_manager,closing_agent,client')
         ->name('products');
 
-    // Gestion des commandes — équipe Zelabs (sauf agents de livraison)
+    // Gestion des commandes — admin, closing, client (lecture seule), accueil, stock_manager
     Route::get('orders', OrderList::class)
-        ->middleware('role:admin,closing_agent')
+        ->middleware('role:admin,closing_agent,client,accueil,stock_manager')
         ->name('orders');
 
-    // Gestion des stocks — admin + gestionnaire stock
+    // Gestion des stocks — admin, gestionnaire stock, client (lecture seule)
     Route::get('stocks', StockList::class)
-        ->middleware('role:admin,closing_agent')
+        ->middleware('role:admin,stock_manager,closing_agent,client')
         ->name('stocks');
+
+    // Espace Accueil — affectation et remise des colis
+    Route::get('accueil-deliveries', AccueilDelivery::class)
+        ->middleware('role:admin,accueil')
+        ->name('accueil-deliveries');
+
+    // Espace Gestionnaire de stock — préparation des commandes
+    Route::get('stock-preparation', StockOrderPreparation::class)
+        ->middleware('role:admin,stock_manager')
+        ->name('stock-preparation');
 
     // Clients marchands — admin uniquement
     Route::get('clients', ClientList::class)
@@ -47,9 +65,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->middleware('role:admin')
         ->name('stores');
 
-    // Livraisons — admin + agents livraison
+    // Livraisons — admin + agents livraison + accueil
     Route::get('deliveries', DeliveryList::class)
-        ->middleware('role:admin,delivery_agent,closing_agent')
+        ->middleware('role:admin,delivery_agent,closing_agent,accueil')
         ->name('deliveries');
 
     // Gestion des livraisons pour les agents de closing
@@ -62,12 +80,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->middleware('role:admin')
         ->name('users');
 
-    // Import & Shopify — admin + gestionnaire stock
+    // Import & Shopify — admin + gestionnaire stock + client
     Route::get('import', ShopifyImport::class)
-        ->middleware('role:admin,closing_agent')
+        ->middleware('role:admin,closing_agent,client')
         ->name('import');
 
-    // Rapports & exports — admin + client (vue filtrée)
+    // Rapports & exports — admin + client (vue filtrée) + closing
     Route::get('reports', ReportIndex::class)
         ->middleware('role:admin,closing_agent,client')
         ->name('reports');

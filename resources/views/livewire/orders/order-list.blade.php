@@ -116,15 +116,17 @@
                                         class="p-1.5 text-slate-400 hover:text-slate-900 dark:text-white hover:bg-slate-300 dark:hover:bg-slate-700 rounded-lg transition-all" title="Voir">
                                         <i class="ti ti-eye text-sm"></i>
                                     </button>
-                                    <button wire:click="editOrder({{ $order->id }})"
-                                        class="p-1.5 text-slate-400 hover:text-indigo-400 hover:bg-slate-300 dark:hover:bg-slate-700 rounded-lg transition-all" title="Modifier">
-                                        <i class="ti ti-pencil text-sm"></i>
-                                    </button>
-                                    <button wire:click="deleteOrder({{ $order->id }})"
-                                        wire:confirm="Supprimer cette commande ?"
-                                        class="p-1.5 text-slate-400 hover:text-red-400 hover:bg-slate-300 dark:hover:bg-slate-700 rounded-lg transition-all" title="Supprimer">
-                                        <i class="ti ti-trash text-sm"></i>
-                                    </button>
+                                    @if(!auth()->user()->isClient())
+                                        <button wire:click="editOrder({{ $order->id }})"
+                                            class="p-1.5 text-slate-400 hover:text-indigo-400 hover:bg-slate-300 dark:hover:bg-slate-700 rounded-lg transition-all" title="Modifier">
+                                            <i class="ti ti-pencil text-sm"></i>
+                                        </button>
+                                        <button wire:click="deleteOrder({{ $order->id }})"
+                                            wire:confirm="Supprimer cette commande ?"
+                                            class="p-1.5 text-slate-400 hover:text-red-400 hover:bg-slate-300 dark:hover:bg-slate-700 rounded-lg transition-all" title="Supprimer">
+                                            <i class="ti ti-trash text-sm"></i>
+                                        </button>
+                                    @endif
                                 </div>
                             </td>
                         </tr>

@@ -126,6 +126,11 @@ class OrderList extends Component
 
     public function saveOrder(): void
     {
+        if (auth()->user()->isClient()) {
+            session()->flash('error', 'Action non autorisée en tant que client.');
+            return;
+        }
+
         $this->validate();
 
         if ($this->selectedOrderId) {
@@ -142,12 +147,22 @@ class OrderList extends Component
 
     public function updateStatus(int $id, string $status): void
     {
+        if (auth()->user()->isClient()) {
+            session()->flash('error', 'Action non autorisée en tant que client.');
+            return;
+        }
+
         Order::findOrFail($id)->update(['status' => $status]);
         session()->flash('success', 'Statut mis à jour.');
     }
 
     public function deleteOrder(int $id): void
     {
+        if (auth()->user()->isClient()) {
+            session()->flash('error', 'Action non autorisée en tant que client.');
+            return;
+        }
+
         Order::findOrFail($id)->delete();
         session()->flash('success', 'Commande supprimée.');
     }
@@ -167,22 +182,27 @@ class OrderList extends Component
 
     public function render()
     {
+        $user = auth()->user();
+
         $orders = Order::with(['client', 'items'])
+            ->when($user->isClient(), fn($q) => $q->where('client_id', $user->client_id))
             ->when($this->search, fn($q) => $q->where(function ($q) {
                 $q->where('customer_name', 'like', "%{$this->search}%")
                   ->orWhere('customer_phone', 'like', "%{$this->search}%")
                   ->orWhere('id', 'like', "%{$this->search}%");
             }))
             ->when($this->statusFilter, fn($q) => $q->where('status', $this->statusFilter))
-            ->when($this->clientFilter, fn($q) => $q->where('client_id', $this->clientFilter))
+            ->when(!$user->isClient() && $this->clientFilter, fn($q) => $q->where('client_id', $this->clientFilter))
             ->latest()
             ->paginate(15);
 
+        $baseQuery = Order::query()->when($user->isClient(), fn($q) => $q->where('client_id', $user->client_id));
+
         $stats = [
-            'total'    => Order::count(),
-            'active'   => Order::inProgress()->count(),
-            'delivered'=> Order::delivered()->count(),
-            'new'      => Order::where('status', Order::STATUS_NEW)->count(),
+            'total'    => (clone $baseQuery)->count(),
+            'active'   => (clone $baseQuery)->inProgress()->count(),
+            'delivered'=> (clone $baseQuery)->delivered()->count(),
+            'new'      => (clone $baseQuery)->where('status', Order::STATUS_NEW)->count(),
         ];
 
         $clients  = Client::orderBy('name')->get();

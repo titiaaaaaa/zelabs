@@ -43,10 +43,12 @@
                     class="w-full pl-9 pr-4 py-2 bg-white dark:bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500 transition-all">
             </div>
             <select wire:model.live="roleFilter"
-                class="w-full md:w-auto bg-white dark:bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 text-sm rounded-lg px-3 py-2 focus:ring-1 focus:ring-indigo-500 focus:outline-none">
+                class="w-full md:w-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 text-sm rounded-lg px-3 py-2 focus:ring-1 focus:ring-indigo-500 focus:outline-none">
                 <option value="">Tous les rôles</option>
                 <option value="admin">Administrateur</option>
+                <option value="accueil">Agent Accueil</option>
                 <option value="closing_agent">Agent Closing</option>
+                <option value="stock_manager">Gestionnaire de Stock</option>
                 <option value="delivery_agent">Agent Livraison</option>
                 <option value="client">Client</option>
             </select>
@@ -190,10 +192,12 @@
                         <div>
                             <label class="text-xs font-medium text-slate-400 mb-1.5 block">Rôle *</label>
                             <select wire:model.live="form.role"
-                                class="w-full bg-white dark:bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm rounded-lg px-3 py-2.5 focus:ring-1 focus:ring-indigo-500 focus:outline-none">
+                                class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm rounded-lg px-3 py-2.5 focus:ring-1 focus:ring-indigo-500 focus:outline-none">
                                 <option value="admin">Administrateur</option>
+                                <option value="accueil">Agent Accueil</option>
                                 <option value="closing_agent">Agent Closing</option>
-                                <option value="delivery_agent">Agent Livraison</option>
+                                <option value="stock_manager">Gestionnaire de Stock</option>
+                                <option value="delivery_agent">Agent Livraison (Livreur)</option>
                                 <option value="client">Client</option>
                             </select>
                         </div>

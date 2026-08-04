@@ -178,26 +178,61 @@ class StockList extends Component
 
     public function render()
     {
+        $user = auth()->user();
+
         $query = Product::with(['stock', 'client'])
+            ->when($user->isClient(), fn($q) => $q->where('client_id', $user->client_id))
             ->when($this->search, fn($q) => $q->where(function ($q) {
                 $q->where('name', 'like', "%{$this->search}%")
                   ->orWhere('sku', 'like', "%{$this->search}%");
             }))
-            ->when($this->clientFilter, fn($q) => $q->where('client_id', $this->clientFilter))
-            ->when($this->stockFilter === 'low', fn($q) => $q->lowStock())
+            ->when(!$user->isClient() && $this->clientFilter, fn($q) => $q->where('client_id', $this->clientFilter))
+            ->when($this->stockFilter === 'low', fn($q) => $q->whereHas('stock', fn($q) => $q->where('quantity', '<=', 15)))
             ->when($this->stockFilter === 'empty', fn($q) => $q->whereHas('stock', fn($q) => $q->where('quantity', 0)));
 
         $products = $query->latest()->paginate(15);
 
+        // Envoyer une notification si un produit passe sous ou atteint le seuil de 15
+        if ($user->isClient() && $user->client_id) {
+            $lowStockProducts = Product::where('client_id', $user->client_id)
+                ->whereHas('stock', fn($q) => $q->where('quantity', '<=', 15))
+                ->with('stock')
+                ->get();
+
+            foreach ($lowStockProducts as $p) {
+                $exists = \App\Models\Notification::where('user_id', $user->id)
+                    ->where('type', 'stock_alert_15')
+                    ->where('data->product_id', $p->id)
+                    ->where('created_at', '>=', now()->subHours(12))
+                    ->exists();
+
+                if (!$exists) {
+                    \App\Models\Notification::create([
+                        'user_id' => $user->id,
+                        'type'    => 'stock_alert_15',
+                        'title'   => 'Alerte Stock Faible (≤ 15)',
+                        'message' => "Le produit '{$p->name}' a un niveau de stock critique : {$p->stock->quantity} unité(s) restante(s).",
+                        'data'    => ['product_id' => $p->id, 'quantity' => $p->stock->quantity],
+                    ]);
+                }
+            }
+        }
+
+        $baseProductQuery = Product::query()->when($user->isClient(), fn($q) => $q->where('client_id', $user->client_id));
+
         $stats = [
-            'total'     => Product::count(),
-            'low_stock' => Product::lowStock()->count(),
-            'empty'     => Product::whereHas('stock', fn($q) => $q->where('quantity', 0))->count(),
-            'value'     => Product::with('stock')->get()->sum(fn($p) => ($p->stock?->quantity ?? 0) * $p->price),
+            'total'     => (clone $baseProductQuery)->count(),
+            'low_stock' => (clone $baseProductQuery)->whereHas('stock', fn($q) => $q->where('quantity', '<=', 15))->count(),
+            'empty'     => (clone $baseProductQuery)->whereHas('stock', fn($q) => $q->where('quantity', 0))->count(),
+            'value'     => (clone $baseProductQuery)->with('stock')->get()->sum(fn($p) => ($p->stock?->quantity ?? 0) * $p->price),
         ];
 
-        $clients    = Client::orderBy('name')->get();
-        $recentMovements = StockMovement::with(['product', 'user'])->latest('created_at')->take(8)->get();
+        $clients = Client::orderBy('name')->get();
+        $recentMovements = StockMovement::with(['product', 'user'])
+            ->when($user->isClient(), fn($q) => $q->whereHas('product', fn($pq) => $pq->where('client_id', $user->client_id)))
+            ->latest('created_at')
+            ->take(8)
+            ->get();
 
         return view('livewire.stocks.stock-list', compact('products', 'stats', 'clients', 'recentMovements'));
     }

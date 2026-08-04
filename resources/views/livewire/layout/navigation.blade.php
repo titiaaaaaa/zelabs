@@ -51,10 +51,41 @@
                 $sections = [
                     'Principal' => [
                         ['dashboard', 'ti-layout-dashboard', 'Tableau de bord'],
+                        ['community-chat', 'ti-messages', 'Chatbot & Communauté'],
+                    ],
+                    'Mon Espace' => [
+                        ['orders', 'ti-shopping-cart', 'Mes Commandes'],
                         ['products', 'ti-package', 'Produits'],
+                        ['stocks', 'ti-stack', 'Stocks'],
+                        ['import', 'ti-file-upload', 'Import Shopify/CSV'],
                     ],
                     'Rapports' => [
                         ['reports', 'ti-chart-bar', 'Rapports'],
+                    ],
+                ];
+            } elseif ($user->isAccueil()) {
+                $sections = [
+                    'Principal' => [
+                        ['dashboard', 'ti-layout-dashboard', 'Tableau de bord'],
+                        ['accueil-deliveries', 'ti-building-store', 'Accueil & Affectation'],
+                    ],
+                    'Logistique' => [
+                        ['deliveries', 'ti-truck-delivery', 'Livraisons'],
+                        ['orders', 'ti-shopping-cart', 'Commandes'],
+                        ['community-chat', 'ti-messages', 'Communauté'],
+                    ],
+                ];
+            } elseif ($user->isStockManager()) {
+                $sections = [
+                    'Principal' => [
+                        ['dashboard', 'ti-layout-dashboard', 'Tableau de bord'],
+                        ['stock-preparation', 'ti-boxes', 'Préparation Colis'],
+                    ],
+                    'Inventaire' => [
+                        ['products', 'ti-package', 'Produits'],
+                        ['stocks', 'ti-stack', 'Stocks'],
+                        ['orders', 'ti-shopping-cart', 'Commandes'],
+                        ['community-chat', 'ti-messages', 'Communauté'],
                     ],
                 ];
             } elseif ($user->isDeliveryAgent()) {
@@ -69,24 +100,27 @@
                     'Principal' => [
                         ['dashboard', 'ti-layout-dashboard', 'Tableau de bord'],
                     ],
-                    'Gestion' => [
-                        ['orders', 'ti-shopping-cart', 'Commandes'],
+                    'Closing & Leads' => [
                         ['closing-deliveries', 'ti-phone-check', 'Closing'],
-                        ['products', 'ti-package', 'Produits'],
-                        ['stocks', 'ti-stack', 'Stocks'],
+                        ['orders', 'ti-shopping-cart', 'Commandes'],
+                        ['community-chat', 'ti-messages', 'Communauté'],
                     ],
                     'Rapports' => [
                         ['reports', 'ti-chart-bar', 'Rapports'],
                     ],
                 ];
             } else {
+                // Admin
                 $sections = [
                     'Principal' => [
                         ['dashboard', 'ti-layout-dashboard', 'Tableau de bord'],
+                        ['community-chat', 'ti-messages', 'Chatbot Communauté'],
                     ],
-                    'Gestion' => [
+                    'Opérations' => [
                         ['orders', 'ti-shopping-cart', 'Commandes'],
                         ['closing-deliveries', 'ti-phone-check', 'Closing'],
+                        ['accueil-deliveries', 'ti-building-store', 'Accueil / Affectation'],
+                        ['stock-preparation', 'ti-boxes', 'Préparation Stock'],
                         ['deliveries', 'ti-truck-delivery', 'Livraisons'],
                         ['products', 'ti-package', 'Produits'],
                         ['stocks', 'ti-stack', 'Stocks'],
