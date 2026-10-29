@@ -12,9 +12,13 @@ class CommunityMessage extends Model
 
     protected $fillable = [
         'user_id',
+        'recipient_id',
         'client_id',
         'message',
         'shared_metrics',
+        'attachment_path',
+        'attachment_name',
+        'attachment_type',
     ];
 
     protected $casts = [
@@ -24,6 +28,11 @@ class CommunityMessage extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function recipient(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'recipient_id');
     }
 
     public function client(): BelongsTo

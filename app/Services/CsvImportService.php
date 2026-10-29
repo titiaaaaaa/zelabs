@@ -58,16 +58,17 @@ class CsvImportService
             try {
                 DB::transaction(function () use ($row, $client) {
                     $order = Order::create([
-                        'client_id'        => $client->id,
-                        'shopify_order_id' => $row['shopify_order_id'] ?? null,
-                        'status'           => Order::STATUS_NEW,
-                        'total'            => 0,
-                        'customer_name'    => trim($row['customer_name']),
-                        'customer_phone'   => trim($row['customer_phone']),
-                        'customer_address' => trim($row['customer_address']),
-                        'customer_city'    => trim($row['customer_city'] ?? ''),
-                        'customer_country' => trim($row['customer_country']),
-                        'notes'            => $row['notes'] ?? null,
+                        'client_id'           => $client->id,
+                        'assigned_closer_id'  => $client->closingAgents()->first()?->id,
+                        'shopify_order_id'    => $row['shopify_order_id'] ?? null,
+                        'status'              => Order::STATUS_NEW,
+                        'total'               => 0,
+                        'customer_name'       => trim($row['customer_name']),
+                        'customer_phone'      => trim($row['customer_phone']),
+                        'customer_address'    => trim($row['customer_address']),
+                        'customer_city'       => trim($row['customer_city'] ?? ''),
+                        'customer_country'    => trim($row['customer_country']),
+                        'notes'               => null, // Réservé aux closeurs uniquement
                     ]);
 
                     $sku     = trim($row['sku']);
@@ -96,7 +97,7 @@ class CsvImportService
                 $imported++;
             } catch (\Exception $e) {
                 $failed++;
-                $errors[] = "Ligne {$lineNumber} : Erreur lors de l'enregistrement — {$e->getMessage()}";
+                $errors[] = "Ligne {$lineNumber} : Erreur lors de l'enregistrement - {$e->getMessage()}";
             }
         }
 

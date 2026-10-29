@@ -4,7 +4,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Shopify — Configuration par défaut
+    | Shopify - Configuration par défaut
     |--------------------------------------------------------------------------
     |
     | Ces valeurs sont utilisées comme fallback quand une boutique (Store)
@@ -18,7 +18,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Google Sheets — Configuration par défaut
+    | Google Sheets - Configuration par défaut
     |--------------------------------------------------------------------------
     |
     | La clé API Google est partagée pour tous les utilisateurs.

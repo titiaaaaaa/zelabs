@@ -57,7 +57,8 @@
                         ['orders', 'ti-shopping-cart', 'Mes Commandes'],
                         ['products', 'ti-package', 'Produits'],
                         ['stocks', 'ti-stack', 'Stocks'],
-                        ['import', 'ti-file-upload', 'Import Shopify/CSV'],
+                        ['stores', 'ti-building-store', 'Boutiques'],
+                        ['import', 'ti-file-upload', 'Import Shopify'],
                     ],
                     'Rapports' => [
                         ['reports', 'ti-chart-bar', 'Rapports'],
@@ -66,44 +67,29 @@
             } elseif ($user->isAccueil()) {
                 $sections = [
                     'Principal' => [
-                        ['dashboard', 'ti-layout-dashboard', 'Tableau de bord'],
-                        ['accueil-deliveries', 'ti-building-store', 'Accueil & Affectation'],
+                        ['accueil-deliveries', 'ti-home', 'Accueil'],
+                        ['closers-performance', 'ti-headset', 'Suivi Closeurs'],
                     ],
                     'Logistique' => [
                         ['deliveries', 'ti-truck-delivery', 'Livraisons'],
-                        ['orders', 'ti-shopping-cart', 'Commandes'],
-                        ['community-chat', 'ti-messages', 'Communauté'],
                     ],
                 ];
             } elseif ($user->isStockManager()) {
                 $sections = [
                     'Principal' => [
                         ['dashboard', 'ti-layout-dashboard', 'Tableau de bord'],
-                        ['stock-preparation', 'ti-boxes', 'Préparation Colis'],
+                        ['stock-preparation', 'ti-package-export', 'Préparation Colis'],
                     ],
                     'Inventaire' => [
                         ['products', 'ti-package', 'Produits'],
                         ['stocks', 'ti-stack', 'Stocks'],
-                        ['orders', 'ti-shopping-cart', 'Commandes'],
-                        ['community-chat', 'ti-messages', 'Communauté'],
-                    ],
-                ];
-            } elseif ($user->isDeliveryAgent()) {
-                $sections = [
-                    'Principal' => [
-                        ['dashboard', 'ti-layout-dashboard', 'Tableau de bord'],
-                        ['deliveries', 'ti-truck-delivery', 'Livraisons'],
                     ],
                 ];
             } elseif ($user->isClosingAgent()) {
                 $sections = [
                     'Principal' => [
                         ['dashboard', 'ti-layout-dashboard', 'Tableau de bord'],
-                    ],
-                    'Closing & Leads' => [
-                        ['closing-deliveries', 'ti-phone-check', 'Closing'],
                         ['orders', 'ti-shopping-cart', 'Commandes'],
-                        ['community-chat', 'ti-messages', 'Communauté'],
                     ],
                     'Rapports' => [
                         ['reports', 'ti-chart-bar', 'Rapports'],
@@ -120,8 +106,7 @@
                         ['orders', 'ti-shopping-cart', 'Commandes'],
                         ['closing-deliveries', 'ti-phone-check', 'Closing'],
                         ['accueil-deliveries', 'ti-building-store', 'Accueil / Affectation'],
-                        ['stock-preparation', 'ti-boxes', 'Préparation Stock'],
-                        ['deliveries', 'ti-truck-delivery', 'Livraisons'],
+                        ['stock-preparation', 'ti-package-export', 'Préparation Stock'],
                         ['products', 'ti-package', 'Produits'],
                         ['stocks', 'ti-stack', 'Stocks'],
                     ],
@@ -131,6 +116,7 @@
                         ['users', 'ti-user-cog', 'Utilisateurs'],
                         ['import', 'ti-file-upload', 'Import'],
                         ['audit', 'ti-shield-check', 'Audit'],
+                        ['settings.commissions', 'ti-settings', 'Commissions'],
                     ],
                     'Rapports' => [
                         ['reports', 'ti-chart-bar', 'Rapports'],

@@ -30,7 +30,7 @@ class Order extends Model
     use HasAuditTrail;
 
     // =========================================================================
-    // Constantes de statuts — à utiliser partout pour éviter les chaînes brutes
+    // Constantes de statuts - à utiliser partout pour éviter les chaînes brutes
     // =========================================================================
     public const STATUS_NEW              = 'Nouvelle';
     public const STATUS_PENDING          = 'En attente';

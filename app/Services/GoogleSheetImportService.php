@@ -116,17 +116,18 @@ class GoogleSheetImportService
                         $totalPrice = (float)str_replace(',', '.', $this->getValue($row, $requiredCols['PRIX TOTAL']));
 
                         $order = Order::create([
-                            'client_id' => $store->client_id,
-                            'store_id' => $store->id,
-                            'shopify_order_id' => $orderIdStr,
-                            'status' => Order::STATUS_NEW,
-                            'total' => $totalPrice > 0 ? $totalPrice : ($product->price * $qty),
-                            'customer_name' => $this->getValue($row, $requiredCols['NOM COMPLET']),
-                            'customer_phone' => $this->getValue($row, $requiredCols['NUMÉRO DE TÉLÉPHONE']),
-                            'customer_address' => $this->getValue($row, $requiredCols['ADRESSE']),
-                            'customer_city' => '', // Extraction logic could be added if city is in address
-                            'customer_country' => '',
-                            'notes' => $requiredCols['NOTE CLIENT'] !== -1 ? $this->getValue($row, $requiredCols['NOTE CLIENT']) : null,
+                            'client_id'           => $store->client_id,
+                            'store_id'            => $store->id,
+                            'assigned_closer_id'  => $store->client->closingAgents()->first()?->id,
+                            'shopify_order_id'    => $orderIdStr,
+                            'status'              => Order::STATUS_NEW,
+                            'total'               => $totalPrice > 0 ? $totalPrice : ($product->price * $qty),
+                            'customer_name'       => $this->getValue($row, $requiredCols['NOM COMPLET']),
+                            'customer_phone'      => $this->getValue($row, $requiredCols['NUMÉRO DE TÉLÉPHONE']),
+                            'customer_address'    => $this->getValue($row, $requiredCols['ADRESSE']),
+                            'customer_city'       => '',
+                            'customer_country'    => '',
+                            'notes'               => null, // Réservé aux closeurs uniquement
                         ]);
 
                         OrderItem::create([

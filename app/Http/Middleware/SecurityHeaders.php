@@ -26,7 +26,31 @@ class SecurityHeaders
             $response->header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
             
             // CSP permissive pour Livewire et Alpine, mais bloque les frames et objets inconnus
-            $response->header('Content-Security-Policy', "default-src 'self' 'unsafe-inline' 'unsafe-eval' https: data: blob:; object-src 'none'; frame-ancestors 'none';");
+            // En développement, on autorise le serveur Vite local
+            if (app()->environment('local')) {
+                $csp = implode('; ', [
+                    "default-src 'self' 'unsafe-inline' 'unsafe-eval' https: data: blob:",
+                    "script-src 'self' 'unsafe-inline' 'unsafe-eval' http://127.0.0.1:5173 http://localhost:5173 https://cdn.jsdelivr.net",
+                    "style-src 'self' 'unsafe-inline' http://127.0.0.1:5173 http://localhost:5173 https://fonts.googleapis.com https://cdn.jsdelivr.net",
+                    "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net",
+                    "connect-src 'self' http://127.0.0.1:5173 http://localhost:5173 ws://127.0.0.1:5173 ws://localhost:5173",
+                    "img-src 'self' data: https:",
+                    "object-src 'none'",
+                    "frame-ancestors 'none'"
+                ]);
+            } else {
+                $csp = implode('; ', [
+                    "default-src 'self' 'unsafe-inline' 'unsafe-eval' https: data: blob:",
+                    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net",
+                    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net",
+                    "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net",
+                    "img-src 'self' data: https:",
+                    "object-src 'none'",
+                    "frame-ancestors 'none'"
+                ]);
+            }
+            
+            $response->header('Content-Security-Policy', $csp);
         }
 
         return $response;

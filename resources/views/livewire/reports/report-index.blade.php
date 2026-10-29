@@ -181,7 +181,7 @@
                             @endphp
                             <tr class="hover:bg-slate-100/80 dark:hover:bg-slate-800/30 transition-colors">
                                 <td class="px-5 py-2.5 font-mono text-indigo-400 font-bold">#{{ str_pad($order->id, 5, '0', STR_PAD_LEFT) }}</td>
-                                <td class="px-5 py-2.5 text-slate-400">{{ $order->client?->name ?? '—' }}</td>
+                                <td class="px-5 py-2.5 text-slate-400">{{ $order->client?->name ?? '-' }}</td>
                                 <td class="px-5 py-2.5 text-slate-900 dark:text-white">{{ $order->customer_name }}</td>
                                 <td class="px-5 py-2.5 text-slate-400">{{ $order->customer_country }}</td>
                                 <td class="px-5 py-2.5">{{ number_format($order->total, 0, ',', ' ') }}</td>

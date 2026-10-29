@@ -6,6 +6,7 @@ use App\Models\Client;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\Stock;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -154,30 +155,20 @@ class GoogleSheetsService
                         $client, $orderRef, $date, $customerName, $customerPhone,
                         $customerAddress, $productName, $unitPrice, $quantity, $status, $agentComment
                     ) {
-                        $fullNotes = "";
-                        if (!empty(trim($agentComment))) {
-                            $fullNotes .= "Commentaire Agent: " . trim($agentComment);
-                        }
-                        if (!empty(trim($status))) {
-                            $fullNotes .= "\nStatut Sheet: " . trim($status);
-                        }
-                        if (!empty(trim($orderRef))) {
-                            $fullNotes .= "\nRéf Originale: " . trim($orderRef);
-                        }
-                        if (!empty(trim($date))) {
-                            $fullNotes .= "\nDate Originale: " . trim($date);
-                        }
+                        // Les notes de Google Sheets ne doivent pas être importées
+                        // Le champ notes est réservé aux closeurs uniquement
 
                         $order = Order::create([
-                            'client_id'        => $client->id,
-                            'status'           => Order::STATUS_NEW,
-                            'total'            => 0,
-                            'customer_name'    => trim($customerName),
-                            'customer_phone'   => trim($customerPhone),
-                            'customer_address' => trim($customerAddress ?: 'Non précisée'),
-                            'customer_city'    => '',
-                            'customer_country' => '',
-                            'notes'            => trim($fullNotes) ?: null,
+                            'client_id'           => $client->id,
+                            'assigned_closer_id'  => $client->closingAgents()->first()?->id,
+                            'status'              => Order::STATUS_NEW,
+                            'total'               => 0,
+                            'customer_name'       => trim($customerName),
+                            'customer_phone'      => trim($customerPhone),
+                            'customer_address'    => trim($customerAddress ?: 'Non précisée'),
+                            'customer_city'       => '',
+                            'customer_country'    => '',
+                            'notes'               => null, // Réservé aux closeurs uniquement
                         ]);
 
                         // Associer ou créer le produit
@@ -190,6 +181,11 @@ class GoogleSheetsService
                             );
 
                             if ($product) {
+                                Stock::firstOrCreate(
+                                    ['product_id' => $product->id],
+                                    ['quantity' => 0, 'alert_threshold' => 5]
+                                );
+
                                 // Mettre à jour le prix si différent
                                 if ($priceVal > 0 && $product->price != $priceVal) {
                                     $product->update(['price' => $priceVal]);

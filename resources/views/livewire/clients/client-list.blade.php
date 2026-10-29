@@ -7,6 +7,12 @@
             <span class="text-sm text-emerald-400">{{ session('success') }}</span>
         </div>
     @endif
+    @if (session('error'))
+        <div class="glass-card rounded-xl px-4 py-3 flex items-center gap-3 border border-red-500/20">
+            <i class="ti ti-alert-circle text-red-400 text-xl"></i>
+            <span class="text-sm text-red-400">{{ session('error') }}</span>
+        </div>
+    @endif
 
     {{-- KPIs --}}
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -122,6 +128,18 @@
                     @endif
                 </div>
 
+                {{-- Closeurs assignés --}}
+                @if($client->closingAgents->isNotEmpty())
+                    <div class="flex flex-wrap gap-1 mb-3">
+                        @foreach($client->closingAgents as $closer)
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+                                <i class="ti ti-headset text-[9px]"></i>
+                                {{ $closer->name }}
+                            </span>
+                        @endforeach
+                    </div>
+                @endif
+
                 <div class="flex items-center justify-between pt-4 border-t border-slate-200 dark:border-slate-800">
                     <div class="flex gap-4 text-xs">
                         <span class="text-slate-500">
@@ -132,6 +150,12 @@
                         </span>
                     </div>
                     <div class="flex gap-1.5">
+                        @if(auth()->user()->isAdmin())
+                            <button wire:click="openAssignCloserModal({{ $client->id }})"
+                                class="p-1.5 text-slate-400 hover:text-indigo-400 hover:bg-slate-300 dark:hover:bg-slate-700 rounded-lg transition-all" title="Affecter un closeur">
+                                <i class="ti ti-headset text-sm"></i>
+                            </button>
+                        @endif
                         <button wire:click="viewClient({{ $client->id }})"
                             class="p-1.5 text-slate-400 hover:text-slate-900 dark:text-white hover:bg-slate-300 dark:hover:bg-slate-700 rounded-lg transition-all" title="Voir">
                             <i class="ti ti-eye text-sm"></i>
@@ -182,10 +206,10 @@
 
     {{-- Modal Créer/Éditer --}}
     @if($showModal)
-        <div class="fixed inset-0 z-[100] flex items-center justify-center p-4">
+        <div class="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4">
             <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" wire:click="$set('showModal', false)"></div>
-            <div class="relative w-full max-w-xl glass-card rounded-2xl p-6 shadow-2xl z-10 max-h-[90vh] overflow-y-auto">
-                <div class="flex items-center justify-between mb-6">
+            <div class="relative w-full max-w-lg glass-card rounded-2xl p-4 sm:p-6 shadow-2xl z-10 max-h-[85vh] sm:max-h-[90vh] overflow-y-auto my-auto">
+                <div class="flex items-center justify-between mb-5">
                     <h2 class="text-lg font-bold text-slate-900 dark:text-white">{{ $selectedClientId ? 'Modifier le client' : 'Nouveau client' }}</h2>
                     <button wire:click="$set('showModal', false)" class="p-2 text-slate-400 hover:text-slate-900 dark:text-white hover:bg-slate-300 dark:hover:bg-slate-700 rounded-lg transition-all">
                         <i class="ti ti-x"></i>
@@ -193,33 +217,33 @@
                 </div>
 
                 <div class="space-y-4">
-                    <div class="grid grid-cols-2 gap-4">
-                        <div class="col-span-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                        <div class="col-span-1 sm:col-span-2">
                             <label class="text-xs font-medium text-slate-400 mb-1.5 block">Nom *</label>
                             <input wire:model="form.name" type="text"
-                                class="w-full bg-white dark:bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm rounded-lg px-3 py-2.5 focus:ring-1 focus:ring-indigo-500 focus:outline-none">
+                                class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm rounded-lg px-3 py-2.5 focus:ring-1 focus:ring-indigo-500 focus:outline-none">
                             @error('form.name') <p class="text-red-400 text-xs mt-1">{{ $message }}</p> @enderror
                         </div>
                         <div>
                             <label class="text-xs font-medium text-slate-400 mb-1.5 block">Email</label>
                             <input wire:model="form.email" type="email"
-                                class="w-full bg-white dark:bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm rounded-lg px-3 py-2.5 focus:ring-1 focus:ring-indigo-500 focus:outline-none">
+                                class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm rounded-lg px-3 py-2.5 focus:ring-1 focus:ring-indigo-500 focus:outline-none">
                             @error('form.email') <p class="text-red-400 text-xs mt-1">{{ $message }}</p> @enderror
                         </div>
                         <div>
                             <label class="text-xs font-medium text-slate-400 mb-1.5 block">Téléphone</label>
                             <input wire:model="form.phone" type="text"
-                                class="w-full bg-white dark:bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm rounded-lg px-3 py-2.5 focus:ring-1 focus:ring-indigo-500 focus:outline-none">
+                                class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm rounded-lg px-3 py-2.5 focus:ring-1 focus:ring-indigo-500 focus:outline-none">
                         </div>
-                        <div class="col-span-2">
+                        <div class="col-span-1 sm:col-span-2">
                             <label class="text-xs font-medium text-slate-400 mb-1.5 block">Adresse</label>
                             <input wire:model="form.address" type="text"
-                                class="w-full bg-white dark:bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm rounded-lg px-3 py-2.5 focus:ring-1 focus:ring-indigo-500 focus:outline-none">
+                                class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm rounded-lg px-3 py-2.5 focus:ring-1 focus:ring-indigo-500 focus:outline-none">
                         </div>
-                        <div>
+                        <div class="col-span-1 sm:col-span-2">
                             <label class="text-xs font-medium text-slate-400 mb-1.5 block">Statut</label>
                             <select wire:model="form.status"
-                                class="w-full bg-white dark:bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm rounded-lg px-3 py-2.5 focus:ring-1 focus:ring-indigo-500 focus:outline-none">
+                                class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm rounded-lg px-3 py-2.5 focus:ring-1 focus:ring-indigo-500 focus:outline-none">
                                 <option value="active">Actif</option>
                                 <option value="inactive">Inactif</option>
                             </select>
@@ -235,16 +259,8 @@
                                 <label class="text-xs font-medium text-slate-400 mb-1.5 block">URL de la boutique</label>
                                 <input wire:model="form.shopify_shop_url" type="url"
                                     placeholder="https://ma-boutique.myshopify.com"
-                                    class="w-full bg-white dark:bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm rounded-lg px-3 py-2.5 focus:ring-1 focus:ring-indigo-500 focus:outline-none">
+                                    class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm rounded-lg px-3 py-2.5 focus:ring-1 focus:ring-indigo-500 focus:outline-none">
                                 @error('form.shopify_shop_url') <p class="text-red-400 text-xs mt-1">{{ $message }}</p> @enderror
-                            </div>
-                            <div>
-                                <label class="text-xs font-medium text-slate-400 mb-1.5 block">
-                                    Token d'accès {{ $selectedClientId ? '(laisser vide pour conserver)' : '' }}
-                                </label>
-                                <input wire:model="form.shopify_access_token" type="password"
-                                    placeholder="{{ $selectedClientId ? '••••••••' : 'shpat_...' }}"
-                                    class="w-full bg-white dark:bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm rounded-lg px-3 py-2.5 focus:ring-1 focus:ring-indigo-500 focus:outline-none">
                             </div>
                         </div>
                     </div>
@@ -266,9 +282,9 @@
 
     {{-- Modal Détail --}}
     @if($showDetailModal && $selectedClient)
-        <div class="fixed inset-0 z-[100] flex items-center justify-center p-4">
+        <div class="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4">
             <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" wire:click="$set('showDetailModal', false)"></div>
-            <div class="relative w-full max-w-lg glass-card rounded-2xl p-6 shadow-2xl z-10 max-h-[90vh] overflow-y-auto">
+            <div class="relative w-full max-w-md glass-card rounded-2xl p-4 sm:p-5 shadow-2xl z-10 max-h-[85vh] sm:max-h-[90vh] overflow-y-auto my-auto">
                 <div class="flex items-center justify-between mb-6">
                     <h2 class="text-lg font-bold text-slate-900 dark:text-white">{{ $selectedClient->name }}</h2>
                     <button wire:click="$set('showDetailModal', false)" class="p-2 text-slate-400 hover:text-slate-900 dark:text-white hover:bg-slate-300 dark:hover:bg-slate-700 rounded-lg transition-all">
@@ -287,6 +303,22 @@
                     </div>
                 </div>
 
+                {{-- Closeurs assignés --}}
+                @if($selectedClient->closingAgents->isNotEmpty())
+                    <div class="mb-4 p-3 rounded-xl bg-indigo-500/5 border border-indigo-500/20">
+                        <p class="text-[10px] font-bold text-indigo-400 uppercase mb-2 flex items-center gap-1">
+                            <i class="ti ti-headset"></i> Closeurs assignés
+                        </p>
+                        <div class="flex flex-wrap gap-1.5">
+                            @foreach($selectedClient->closingAgents as $closer)
+                                <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-500/10 text-indigo-300">
+                                    {{ $closer->name }}
+                                </span>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+
                 <div class="space-y-2 mb-6">
                     @foreach([['ti-mail', $selectedClient->email], ['ti-phone', $selectedClient->phone], ['ti-map-pin', $selectedClient->address]] as [$icon, $val])
                         @if($val)
@@ -298,7 +330,7 @@
                     @if($selectedClient->shopify_shop_url)
                         <div class="flex items-center gap-3 text-sm bg-green-500/5 border border-green-500/20 rounded-lg px-4 py-2.5">
                             <i class="ti ti-brand-shopify text-green-400"></i>
-                            <span class="text-green-400 text-xs">{{ $selectedClient->shopify_shop_url }}</span>
+                            <span class="text-green-400 text-xs truncate">{{ $selectedClient->shopify_shop_url }}</span>
                         </div>
                     @endif
                 </div>
@@ -310,7 +342,7 @@
                             @foreach($selectedClient->orders as $order)
                                 <div class="flex items-center justify-between bg-slate-100/50 dark:bg-slate-900/50 rounded-xl px-4 py-2.5">
                                     <span class="font-mono text-indigo-400 text-xs font-bold">#{{ str_pad($order->id, 5, '0', STR_PAD_LEFT) }}</span>
-                                    <span class="text-xs text-slate-400">{{ $order->customer_name }}</span>
+                                    <span class="text-xs text-slate-400 truncate max-w-[100px]">{{ $order->customer_name }}</span>
                                     <span class="text-[10px] text-slate-500">{{ $order->created_at->format('d/m/Y') }}</span>
                                     <span class="text-[10px] font-bold text-slate-700 dark:text-slate-300">{{ $order->status }}</span>
                                 </div>
@@ -327,4 +359,64 @@
         </div>
     @endif
 
+    {{-- Modal Affectation Closeur --}}
+    @if($showAssignCloserModal)
+        <div class="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4">
+            <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" wire:click="$set('showAssignCloserModal', false)"></div>
+            <div class="relative w-full max-w-md glass-card rounded-2xl p-4 sm:p-5 shadow-2xl z-10 my-auto">
+                <div class="flex items-center justify-between mb-5">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-indigo-500/10 flex items-center justify-center shrink-0">
+                            <i class="ti ti-headset text-indigo-400"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900 dark:text-white">Affecter des closeurs</h2>
+                            <p class="text-xs text-slate-500">Sélectionnez les closeurs responsables de ce client.</p>
+                        </div>
+                    </div>
+                    <button wire:click="$set('showAssignCloserModal', false)" class="p-2 text-slate-400 hover:text-slate-900 dark:text-white hover:bg-slate-300 dark:hover:bg-slate-700 rounded-lg transition-all">
+                        <i class="ti ti-x"></i>
+                    </button>
+                </div>
+
+                @if($closingAgentsList->isEmpty())
+                    <div class="py-8 text-center text-slate-400">
+                        <i class="ti ti-user-off text-3xl block mb-2 opacity-40"></i>
+                        <p class="text-sm">Aucun agent de closing actif disponible.</p>
+                    </div>
+                @else
+                    <div class="space-y-2 max-h-72 overflow-y-auto pr-1">
+                        @foreach($closingAgentsList as $closer)
+                            <label class="flex items-center gap-3 p-3 rounded-xl cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors {{ in_array((string)$closer->id, $selectedCloserIds) ? 'bg-indigo-500/5 border border-indigo-500/20' : 'border border-transparent' }}">
+                                <input type="checkbox"
+                                    wire:model="selectedCloserIds"
+                                    value="{{ $closer->id }}"
+                                    class="w-4 h-4 text-indigo-600 border-slate-300 dark:border-slate-600 rounded focus:ring-indigo-500">
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-semibold text-slate-900 dark:text-white truncate">{{ $closer->name }}</p>
+                                    <p class="text-xs text-slate-400 truncate">{{ $closer->email }}</p>
+                                </div>
+                                @if(in_array((string)$closer->id, $selectedCloserIds))
+                                    <i class="ti ti-check text-indigo-400 shrink-0"></i>
+                                @endif
+                            </label>
+                        @endforeach
+                    </div>
+
+                    <div class="flex gap-3 mt-5 pt-4 border-t border-slate-200 dark:border-slate-800">
+                        <button wire:click="$set('showAssignCloserModal', false)"
+                            class="flex-1 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 text-sm font-medium transition-all">
+                            Annuler
+                        </button>
+                        <button wire:click="saveCloserAssignment"
+                            class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition-all flex items-center justify-center gap-2">
+                            <i class="ti ti-check"></i> Enregistrer
+                        </button>
+                    </div>
+                @endif
+            </div>
+        </div>
+    @endif
+
 </div>
+

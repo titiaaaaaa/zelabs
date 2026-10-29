@@ -2,7 +2,7 @@
 
 namespace App\Livewire\StockManager;
 
-use App\Models\Notification;
+use App\Notifications\GenericSystemNotification;
 use App\Models\Order;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -12,7 +12,7 @@ use Livewire\Component;
 use Livewire\WithPagination;
 
 #[Layout('components.layouts.app')]
-#[Title('Gestionnaire de Stock — Préparation Commandes')]
+#[Title('Gestionnaire de Stock - Préparation Commandes')]
 class StockOrderPreparation extends Component
 {
     use WithPagination;
@@ -51,13 +51,19 @@ class StockOrderPreparation extends Component
             $driverName = $order->deliveryAgent->name ?? 'le livreur';
 
             foreach ($accueilUsers as $accUser) {
-                Notification::create([
-                    'user_id' => $accUser->id,
-                    'type'    => 'order_prepared',
-                    'title'   => 'Commande Préparée',
-                    'message' => "La commande #{$order->id} ({$order->customer_name}) a été préparée par le stock manager. Prête pour {$driverName}.",
-                    'data'    => ['order_id' => $order->id],
-                ]);
+                $accUser->notify(new GenericSystemNotification(
+                    'Commande Préparée',
+                    "La commande #".str_pad($order->id, 5, '0', STR_PAD_LEFT)." ({$order->customer_name}) a été préparée. Prête pour {$driverName}.",
+                    'order_prepared',
+                    [
+                        'order_id'      => $order->id,
+                        'order_ref'     => '#'.str_pad($order->id, 5, '0', STR_PAD_LEFT),
+                        'customer_name' => $order->customer_name,
+                        'new_status'    => 'Préparée',
+                        'icon'          => 'ti-package-export',
+                        'color'         => 'emerald',
+                    ]
+                ));
             }
         });
 

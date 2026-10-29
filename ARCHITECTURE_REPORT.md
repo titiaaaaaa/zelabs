@@ -1,4 +1,4 @@
-# Rapport de Revue de l'Interface et d'Architecture Avancée — Zelabs
+# Rapport de Revue de l'Interface et d'Architecture Avancée - Zelabs
 
 Ce rapport présente une analyse approfondie du style visuel (UI) actuel du projet, des fonctionnalités implémentées, ainsi que des diagrammes UML et un plan d'architecture avancé pour l'application.
 
@@ -163,7 +163,7 @@ classDiagram
 
 ---
 
-## 4. Diagramme de Séquence UML — Processus de Commande (Mermaid)
+## 4. Diagramme de Séquence UML - Processus de Commande (Mermaid)
 
 Le diagramme suivant présente le flux séquentiel complet allant de l'import de commande (via Shopify) jusqu'à sa livraison finale :
 

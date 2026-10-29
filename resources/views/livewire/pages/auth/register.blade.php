@@ -40,7 +40,7 @@ new #[Layout('layouts.guest')] class extends Component
     
     <!-- Background Elements -->
     <div class="absolute inset-0 opacity-40">
-        <img src="https://images.unsplash.com/photo-1542382189-f2600a163c2f?auto=format&w=1920&q=80&fit=crop" alt="Logistics background" class="w-full h-full object-cover">
+        <img src="{{ asset('images/zelab_background.png') }}" alt="Logistics background" class="w-full h-full object-cover">
         <div class="absolute inset-0 bg-gradient-to-t from-midnight-950 via-transparent to-midnight-950"></div>
     </div>
 
@@ -50,12 +50,9 @@ new #[Layout('layouts.guest')] class extends Component
     <div class="relative w-full max-w-[480px] z-10 animate-in">
         
         <!-- Header -->
-        <div class="flex flex-col items-center mb-8">
-            <div class="w-16 h-16 bg-midnight-600 rounded-2xl flex items-center justify-center shadow-2xl shadow-midnight-600/30 mb-4 transform -rotate-3 transition hover:rotate-0 duration-300">
-                <i class="ti ti-package text-slate-900 dark:text-white text-3xl"></i>
-            </div>
-            <h1 class="text-3xl font-bold text-slate-900 dark:text-white tracking-tight uppercase">ZELABS</h1>
-            <p class="text-slate-400 mt-2 text-sm">Gestion Logistique Intelligente</p>
+        <div class="flex flex-col items-center mb-4">
+            <img src="{{ asset('images/test_crop.png') }}" alt="Zelabs Logo" class="h-20 mb-2 transition-transform hover:scale-105 duration-300">
+            <p class="text-slate-400 text-xs">Gestion Logistique Intelligente</p>
         </div>
 
         <!-- Register Card -->

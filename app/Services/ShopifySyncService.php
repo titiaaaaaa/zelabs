@@ -63,16 +63,17 @@ class ShopifySyncService
         $order = Order::updateOrCreate(
             ['shopify_order_id' => $payload['id']],
             [
-                'store_id' => $store->id,
-                'client_id' => $store->client_id,
-                'status' => $this->mapStatus($payload['fulfillment_status'] ?? null, $payload['financial_status'] ?? null),
-                'total' => $payload['total_price'] ?? 0,
-                'customer_name' => $payload['customer']['first_name'] . ' ' . $payload['customer']['last_name'],
-                'customer_phone' => $payload['customer']['phone'] ?? '',
-                'customer_address' => $payload['shipping_address']['address1'] ?? '',
-                'customer_city' => $payload['shipping_address']['city'] ?? '',
-                'customer_country' => $payload['shipping_address']['country'] ?? '',
-                'notes' => $payload['note'] ?? '',
+                'store_id'            => $store->id,
+                'client_id'           => $store->client_id,
+                'assigned_closer_id'  => $store->client->closingAgents()->first()?->id,
+                'status'              => $this->mapStatus($payload['fulfillment_status'] ?? null, $payload['financial_status'] ?? null),
+                'total'               => $payload['total_price'] ?? 0,
+                'customer_name'       => $payload['customer']['first_name'] . ' ' . $payload['customer']['last_name'],
+                'customer_phone'      => $payload['customer']['phone'] ?? '',
+                'customer_address'    => $payload['shipping_address']['address1'] ?? '',
+                'customer_city'       => $payload['shipping_address']['city'] ?? '',
+                'customer_country'    => $payload['shipping_address']['country'] ?? '',
+                'notes'               => null, // Réservé aux closeurs uniquement
             ]
         );
 

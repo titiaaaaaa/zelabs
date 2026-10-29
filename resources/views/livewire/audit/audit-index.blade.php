@@ -95,7 +95,7 @@
                                         <i class="ti ti-eye text-sm"></i>
                                     </button>
                                 @else
-                                    <span class="text-slate-700">—</span>
+                                    <span class="text-slate-700">-</span>
                                 @endif
                             </td>
                         </tr>
@@ -128,9 +128,9 @@
 
     {{-- Modal Détail --}}
     @if($showDetail && $selectedLog)
-        <div class="fixed inset-0 z-[100] flex items-center justify-center p-4">
+        <div class="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4">
             <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" wire:click="$set('showDetail', false)"></div>
-            <div class="relative w-full max-w-2xl glass-card rounded-2xl p-6 shadow-2xl z-10 max-h-[85vh] overflow-y-auto">
+            <div class="relative w-full max-w-xl sm:max-w-2xl glass-card rounded-2xl p-4 sm:p-6 shadow-2xl z-10 max-h-[85vh] sm:max-h-[90vh] overflow-y-auto my-auto">
                 <div class="flex items-center justify-between mb-5">
                     <div>
                         <h2 class="text-lg font-bold text-slate-900 dark:text-white">Détail de l'action</h2>

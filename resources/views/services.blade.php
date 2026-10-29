@@ -23,13 +23,13 @@
             <!-- Fixed Navigation Bar -->
             <div x-data="{ scrolled: false }" @scroll.window="scrolled = (window.pageYOffset > 20)" 
                  class="fixed z-50 left-1/2 -translate-x-1/2 transition-all duration-300"
-                 :class="scrolled ? 'top-6 w-[98%] max-w-[1600px]' : 'top-0 w-full'">
+                 :class="scrolled ? 'top-2 md:top-6 w-[95%] md:w-[98%] max-w-[1600px]' : 'top-0 w-full'">
                 <nav class="w-full mx-auto transition-all duration-300 flex items-center justify-between bg-[#0b132b]/80 backdrop-blur-xl border-white/10"
-                     :class="scrolled ? 'rounded-full border border-blue-500/30 px-8 h-20 md:h-24 shadow-2xl shadow-blue-950/60' : 'border-b px-6 md:px-10 h-24 md:h-28'">
+                     :class="scrolled ? 'rounded-full border border-blue-500/30 px-4 md:px-8 h-14 md:h-24 shadow-2xl shadow-blue-950/60' : 'border-b px-4 md:px-10 h-16 md:h-28'">
                     
                     <div class="flex items-center">
                         <a href="{{ url('/') }}" wire:navigate>
-                            <img src="{{ asset('images/zelab_logo_white.png') }}" alt="Zelabs" class="object-contain transition-all duration-300" :class="scrolled ? 'h-[140px] md:h-[180px]' : 'h-[180px] md:h-[250px]'">
+                            <img src="{{ asset('images/zelab_logo_white.png') }}" alt="Zelabs" class="object-contain transition-all duration-300 shrink-0" :class="scrolled ? 'h-16 sm:h-20 md:h-[180px]' : 'h-20 sm:h-28 md:h-[250px]'">
                         </a>
                     </div>
                     
@@ -48,11 +48,11 @@
             </div>
 
             <!-- Services Grid Section -->
-            <section class="pt-36 pb-24 md:pt-48 bg-[#080d1a] border-t border-white/5">
-                <div class="max-w-7xl mx-auto px-6">
-                    <div class="text-center mb-20">
-                        <h2 class="text-4xl md:text-6xl font-bold mb-6">Nos 4 Piliers Logistiques</h2>
-                        <p class="text-xl text-white/60 max-w-3xl mx-auto">
+            <section class="pt-24 pb-14 sm:pt-36 sm:pb-24 md:pt-48 bg-[#080d1a] border-t border-white/5">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6">
+                    <div class="text-center mb-12 sm:mb-20">
+                        <h2 class="text-2xl sm:text-4xl md:text-6xl font-bold mb-4 sm:mb-6">Nos 4 Piliers Logistiques</h2>
+                        <p class="text-sm sm:text-lg md:text-xl text-white/60 max-w-3xl mx-auto">
                             Une chaîne d'approvisionnement optimisée pour garantir une satisfaction client irréprochable et des avis 5 étoiles.
                         </p>
                     </div>

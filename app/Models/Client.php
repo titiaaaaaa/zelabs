@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
@@ -58,7 +59,21 @@ class Client extends Model
     }
 
     /**
-     * Livraisons de ce client (via ses commandes) — HasManyThrough
+     * Agents de closing assignés à ce client (relation many-to-many)
+     * Un client peut avoir plusieurs closeurs, un closeur peut gérer plusieurs clients.
+     */
+    public function closingAgents(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            User::class,
+            'client_closing_agent',
+            'client_id',
+            'closing_agent_id'
+        );
+    }
+
+    /**
+     * Livraisons de ce client (via ses commandes) - HasManyThrough
      * Client → Orders → Deliveries
      */
     public function deliveries(): HasManyThrough

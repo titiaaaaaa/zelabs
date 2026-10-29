@@ -51,7 +51,7 @@
                     </div>
                     <div class="flex-1 min-w-0">
                         <p class="text-xs font-semibold text-slate-900 dark:text-white leading-snug">
-                            {{ $data['order_ref'] ?? '' }} — {{ $data['customer_name'] ?? '' }}
+                            {{ $data['order_ref'] ?? '' }} - {{ $data['customer_name'] ?? '' }}
                         </p>
                         <p class="text-[10px] text-slate-400 mt-0.5">
                             <span class="line-through text-slate-600">{{ $data['old_status'] ?? '' }}</span>

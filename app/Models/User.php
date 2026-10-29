@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -21,7 +22,7 @@ class User extends Authenticatable
     use HasFactory, Notifiable, HasAuditTrail;
 
     // =========================================================================
-    // Constantes de rôles — utiliser ces constantes partout, jamais les chaînes brutes
+    // Constantes de rôles - utiliser ces constantes partout, jamais les chaînes brutes
     // =========================================================================
     public const ROLE_ADMIN          = 'admin';
     public const ROLE_ACCUEIL        = 'accueil';
@@ -115,6 +116,20 @@ class User extends Authenticatable
     public function assignedClosingOrders(): HasMany
     {
         return $this->hasMany(Order::class, 'assigned_closer_id');
+    }
+
+    /**
+     * Clients assignés à cet agent de closing (relation many-to-many)
+     * Si vide, le closeur voit toutes les commandes (pas de restriction).
+     */
+    public function assignedClients(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            Client::class,
+            'client_closing_agent',
+            'closing_agent_id',
+            'client_id'
+        );
     }
 
     /**

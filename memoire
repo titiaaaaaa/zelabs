@@ -1,0 +1,1029 @@
+ 
+DÉDICACE
+C'est avec une profonde gratitude que je dédie ce travail :
+•	À Dieu Tout-Puissant, pour sa grâce et sa force tout au long de mon parcours.
+•	À mes parents, pour leurs sacrifices inconditionnels, leur soutien moral et financier, et leur amour qui a été mon moteur.
+•	À mes frères et sœurs, pour leur présence et leurs encouragements constants.
+•	À mes amis et compagnons d'étude de la promotion 2023-2026, avec qui j'ai partagé cette aventure académique.
+ 
+REMERCIEMENTS
+Nous tenons à exprimer notre profonde gratitude à toutes les personnes qui ont contribué à la réussite de ce stage et à la rédaction de ce mémoire, notamment :
+•	M. AGBETI Kodjo, Représentant Résident de l'IAI-TOGO, pour son dévouement à l'excellence de notre formation.
+•	M. GOLO Kekeli, notre maître de stage chez YULCOM Technologies, pour son accueil, sa disponibilité et ses orientations techniques précieuses qui ont guidé ce projet.
+•	À l'ensemble du personnel de Yulcom Technologies, pour leur accueil chaleureux et le cadre de travail stimulant qu'ils m'ont offert.
+•	À la direction de l'entreprise Zelabs, pour nous avoir permis de travailler sur cette problématique passionnante de la logistique e-commerce.
+•	M. KPELOU Manzamasso, notre superviseur de mémoire, pour ses conseils rigoureux et son suivi.
+•	L'ensemble du corps professoral et administratif de l'IAI-TOGO, pour la qualité de l'enseignement reçu durant ces trois années.
+ 
+RÉSUMÉ
+Dans le cadre de l'obtention du diplôme d'Ingénieur des Travaux Informatiques à l'IAI-TOGO, nous avons effectué un stage chez YULCOM Technologies portant sur le projet « Conception et mise en place d'une plateforme web de gestion des stocks, commandes et livraisons (ZLMS) » pour le compte de Zelabs.
+L'entreprise Zelabs gérait ses flux via des outils hétérogènes (Shopify, Google Sheets, WhatsApp), entraînant des risques d'erreurs et un manque de visibilité pour les marchands. Pour y remédier, nous avons conçu une plateforme centralisée permettant d'automatiser l'importation des commandes et d'assurer un suivi en temps réel du cycle de vie des produits.
+La réalisation a suivi le processus 2TUP couplé au langage UML pour l'analyse. Techniquement, la solution s'appuie sur le framework Laravel 13.15.0 (PHP 8.3.30) et une base de données MySQL en développement et PostgreSQL en production, offrant une architecture robuste, sécurisée et évolutive. Ce système permet désormais à Zelabs de piloter efficacement sa logistique tout en offrant aux clients un tableau de bord transparent sur leurs activités.
+Mots-clés : ZLMS, Gestion logistique, Laravel 13, MySQL, PostgreSQL, UML, 2TUP, Shopify API.
+
+ABSTRACT
+As part of the requirements for the Engineering degree in Computer Science at IAI-TOGO, we completed an internship at YULCOM Technologies on the project "Design and implementation of a web platform for managing Zelabs' stocks, orders and deliveries (ZLMS)", carried out on behalf of Zelabs.
+Zelabs previously managed its operations through disconnected tools (Shopify, Google Sheets, WhatsApp), which created error risks and a lack of visibility for its merchant clients. To address this, we designed a centralized platform that automates order imports and provides real-time tracking of the product lifecycle.
+The project followed the 2TUP process combined with UML modelling. Technically, the solution relies on the Laravel 13 framework (PHP 8.3) and a MySQL database in development and PostgreSQL in production, providing a robust, secure and scalable architecture. Zelabs can now efficiently manage its logistics while offering its clients a transparent dashboard of their activity.
+Keywords: ZLMS, Logistics management, Laravel 13, MySQL, PostgreSQL, UML, 2TUP, Shopify API.
+ 
+GLOSSAIRE
+•	2TUP (Two Tracks Unified Process) : Processus de développement logiciel en « Y » séparant les aspects fonctionnels des aspects techniques.
+•	API (Application Programming Interface) : Interface permettant à deux systèmes (ex. Shopify et ZLMS) de communiquer et d'échanger des données.
+•	Blade : Moteur de templating puissant et simple fourni avec le framework Laravel.
+•	Closing : Processus de confirmation finale d'une vente ou d'une commande auprès du client.
+•	Closer / Agent de closing : Agent Zelabs chargé de confirmer les commandes importées et de gérer les mouvements de stock associés.
+•	Livewire : Framework full-stack pour Laravel qui permet de créer des interfaces dynamiques sans quitter le confort de PHP.
+•	MVC (Modèle-Vue-Contrôleur) : Architecture logicielle séparant la logique métier (Modèle), l'interface (Vue) et la gestion des événements (Contrôleur).
+•	RBAC (Role-Based Access Control) : Système de gestion des permissions basé sur les rôles des utilisateurs.
+•	SGBDR : Système de Gestion de Base de Données Relationnelles.
+•	Stock Manager : Rôle technique du modèle de données ZLMS dédié à la gestion fine des stocks, distinct du rôle Agent de closing (voir section 2.3.3).
+•	UML (Unified Modeling Language) : Langage de modélisation graphique standardisé pour la conception de systèmes orientés objet.
+•	Webhook : Mécanisme de notification automatique déclenché par un système externe (ex. Shopify) lors d'un événement, permettant une synchronisation en temps quasi réel.
+ 
+SOMMAIRE
+DÉDICACE	2
+REMERCIEMENTS	3
+RÉSUMÉ	4
+GLOSSAIRE	5
+SOMMAIRE	6
+LISTE DES FIGURES	7
+LISTE DES TABLEAUX	8
+LISTE DES PARTICIPANTS AU PROJET	9
+INTRODUCTION GÉNÉRALE	10
+PARTIE 1 : CAHIER DES CHARGES	11
+PARTIE 2 : ANALYSE ET CONCEPTION	16
+PARTIE 3 : RÉALISATION ET MISE EN ŒUVRE	40
+PARTIE 4 : GUIDE D'EXPLOITATION	44
+PARTIE 5 : GUIDE D'UTILISATION	46
+CONCLUSION GÉNÉRALE	49
+BIBLIOGRAPHIE INDICATIVE	51
+WEBOGRAPHIE INDICATIVE	52
+DOCUMENTS ANNEXES	53
+TABLE DES MATIÈRES	54
+
+ 
+LISTE DES FIGURES
+•	Figure 1 : diagramme de classes
+•	Figure 2 : diagramme de cas d'utilisation - Système
+•	Figure 3 : diagramme de cas d'utilisation - Administrateur
+•	Figure 4 : diagramme de cas d'utilisation - Agent de closing
+•	Figure 5 : diagramme de cas d'utilisation - Agent de livraison
+•	Figure 6 : diagramme de cas d'utilisation - Client
+•	Figure 7 : diagramme d'activité - Importation et traitement d'une commande
+•	Figure 8 : diagramme de séquence - Authentification
+•	Figure 9 : diagramme de séquence - Importation et affectation d'une commande
+ 
+LISTE DES TABLEAUX
+Tableau 1: liste des participants au projet	9
+Tableau 2: Planning prévisionnel de réalisation	17
+Tableau 3: Modules et fonctionnalités	20
+Tableau 4: Synthèse de la réconciliation acteurs métier / rôles techniques	23
+Tableau 5: Acteur / Objet	24
+Tableau 6: Cas d'utilisation - S'authentifier	28
+Tableau 7: Cas d'utilisation - Importer automatiquement les commandes	29
+Tableau 8: Cas d'utilisation - Traiter une commande (closing)	30
+Tableau 9: Cas d'utilisation - Gérer les mouvements de stock	31
+Tableau 10: Cas d'utilisation - Affecter une commande à un agent de livraison	32
+Tableau 11: Cas d'utilisation - Mettre à jour le statut d'une livraison	33
+Tableau 12: Cas d'utilisation - Consulter le tableau de bord	34
+Tableau 13: Cas d'utilisation - Générer et exporter un rapport	35
+Tableau 14: Cas d'utilisation - Gérer les boutiques	36
+Tableau 15: Description des entités principales	37
+Tableau 16: Matrice des permissions par rôle	46
+Tableau 17: Configuration matérielle requise	49
+Tableau 18: Configuration logicielle	49
+
+LISTE DES PARTICIPANTS AU PROJET
+
+Tableau 1: liste des participants au projet
+N°	Participants	Fonctions	Rôle
+1	ATIDIGA Afi Mossesse Laetitia	Étudiante - IAI-TOGO	Chargée de l'étude et de la réalisation
+2	M. GOLO Kekeli	Yulcom Technologies	Maître de stage
+3	M. KPELOU Manzamasso	IAI-TOGO	Superviseur académique
+ 
+INTRODUCTION GÉNÉRALE
+L'informatique est devenue aujourd'hui une discipline indispensable au développement et à la compétitivité des entreprises en permettant de simplifier l'exécution des tâches quotidiennes par la rapidité du traitement des données et l'automatisation des processus. Elle offre aux structures modernes des outils de gestion performants pour rentabiliser leur productivité et assurer une meilleure traçabilité des opérations.
+C'est dans l'optique de former des cadres capables de répondre à ces défis technologiques que l'Institut Africain d'Informatique, Représentation du Togo (IAI-TOGO), dispense une formation de trois (3) ans sanctionnée par un diplôme d'Ingénieur des Travaux Informatiques. Pour valider ce cursus, chaque étudiant doit effectuer un stage pratique en entreprise d'une durée de trois (3) mois afin de mettre ses compétences au service d'un projet concret.
+À cet effet, notre travail s'est porté sur les besoins de l'entreprise Zelabs, une structure spécialisée dans la gestion du closing, du stockage et de la livraison de produits pour le compte de marchands e-commerce dans plusieurs pays africains. Actuellement, Zelabs s'appuie sur des outils disparates tels que Google Sheets, Shopify et WhatsApp, ce qui engendre des risques d'erreurs et un manque de visibilité en temps réel pour ses clients.
+Pour pallier ces insuffisances, il nous a été confié le développement d'une solution numérique centralisée, d'où le thème de notre mémoire : « Conception et mise en place d'une plateforme web de gestion des stocks, commandes et livraisons de Zelabs (ZLMS) ». Cette application vise à automatiser l'importation des flux de données et à offrir à chaque partie prenante un suivi rigoureux de l'activité logistique.
+La présentation de ce travail s'articulera autour de cinq (05) grandes parties :
+•	Le cahier des charges, qui définit le contexte, la problématique et les objectifs du projet.
+•	L'analyse et la conception, mettant en évidence la méthode UML et le processus 2TUP adoptés.
+•	La réalisation et la mise en œuvre, décrivant les choix technologiques et les architectures logicielles.
+•	Le guide d'exploitation, précisant les modalités de configuration et de déploiement du système.
+•	Le guide d'utilisation, destiné à faciliter la prise en main de la solution par les utilisateurs finaux.
+ 
+ 
+PARTIE 1 : CAHIER DES CHARGES
+1.1. PRÉSENTATIONS
+1.1.1. Brève présentation de l'IAI-TOGO
+L'Institut Africain d'Informatique (IAI) est une école inter-état d'enseignement supérieur en informatique. La représentation du Togo (IAI-TOGO), ouverte le 24 octobre 2002, forme des cadres hautement qualifiés dans les domaines du Génie Logiciel, de l'Administration Réseaux et des Technologies Web. Le cursus est sanctionné par un stage pratique de trois mois visant à confronter les étudiants aux réalités du monde professionnel.
+ 
+1.1.2. Présentation du cadre de stage : YULCOM Technologies
+YULCOM Technologies est l'entreprise qui nous a accueillis pour notre stage de fin de formation. Située à Nyekonakpoè (Lomé), cette structure est spécialisée dans l'ingénierie logicielle, le conseil en technologie et le développement de solutions numériques innovantes. Sous la supervision de M. GOLO Kekeli, Yulcom Technologies nous a fourni l'infrastructure technique et l'expertise méthodologique nécessaires à la réalisation de notre projet.
+•	Statut : [À COMPLÉTER - forme juridique de Yulcom Technologies (SARL, SA...) et date de création]
+•	Mission : YULCOM Technologies accompagne les entreprises dans leur transformation digitale en Afrique de l'Ouest, en développant des solutions logicielles sur mesure adaptées aux besoins spécifiques du marché africain. L'entreprise se positionne comme partenaire technologique de référence pour les PME et grandes entreprises souhaitant optimiser leurs processus métier par le numérique.
+•	Activités : Ingénierie logicielle, conseil en technologie et développement de solutions numériques. [À COMPLÉTER - détail des activités précises de Yulcom]
+•	Quelques réalisations : [À COMPLÉTER - 2 à 3 projets ou clients notables]
+•	Organigramme : [À COMPLÉTER - structure hiérarchique de Yulcom (direction, pôles/équipes), texte ou image]
+•	Service d'accueil : [À COMPLÉTER - département/équipe précise d'affectation durant le stage]
+•	
+Plan de localisation : 
+
+
+1.1.3. Présentation de l'entité bénéficiaire : Zelabs
+Zelabs est une entreprise spécialisée dans la gestion du closing (confirmation de ventes) et de la logistique e-commerce à l'échelle africaine. Elle assure le stockage et la livraison de produits pour le compte de nombreux marchands e-commerce. Zelabs est la structure pour laquelle la plateforme ZLMS est conçue, afin de répondre à ses besoins croissants de modernisation et de centralisation de ses flux opérationnels.
+1.2. THÈME DU STAGE
+1.2.1. Présentation du sujet
+Le thème de notre stage s'intitule : « Conception et mise en place d'une plateforme web de Gestion des Stocks, Commandes et Livraisons de Zelabs (ZLMS) ». Le projet consiste à développer une application centralisée permettant de piloter l'intégralité du cycle de vie des commandes, de leur importation automatique jusqu'à la livraison finale au client. La plateforme sera connectée aux canaux e-commerce des marchands, notamment Shopify, via Google Sheets ou des intégrations directes plus avancées.
+1.2.2. Problématique
+Zelabs gère actuellement ses activités via des outils hétérogènes et non connectés : Shopify, Google Sheets, WhatsApp et des fichiers Excel. Cette méthode de travail présente des limites critiques :
+•	Dispersion des données : absence d'une source d'information unique et fiable.
+•	Risques d'erreurs : les saisies manuelles et les transferts de données entre outils sont sources d'inexactitudes.
+•	Manque de visibilité : les clients marchands ne peuvent pas suivre l'état de leurs stocks et de leurs commandes en temps réel sans solliciter les équipes internes.
+La problématique centrale est donc la suivante : comment concevoir pour Zelabs une plateforme intégrée permettant de piloter en temps réel le cycle logistique - du stock initial à la livraison finale - tout en garantissant à chaque client marchand une visibilité transparente et sécurisée sur ses propres produits et livraisons ?
+Cette problématique soulève plusieurs sous-questions opérationnelles :
+•	Comment synchroniser automatiquement les commandes Shopify vers la plateforme de gestion Zelabs ?
+•	Comment permettre à plusieurs clients d'accéder simultanément à leurs données exclusives en toute sécurité ?
+•	Comment tracer et journaliser chaque action sur une commande pour garantir la transparence et l'audit ?
+•	Comment permettre au gérant Zelabs d'affecter et de déléguer la gestion du stock à ses équipes ?
+•	Comment offrir une interface de tableau de bord claire et en temps réel pour chaque partie prenante ?
+1.2.3. Intérêt du sujet
+1.2.3.1. Objectifs
+Objectif général : mettre en place un système centralisé pour une gestion efficace et automatisée des stocks, des commandes et des livraisons, tout en offrant à Zelabs et à ses clients une visibilité complète sur leurs activités.
+Objectifs spécifiques :
+•	Centraliser la gestion des commandes provenant de différentes plateformes e-commerce.
+•	Automatiser l'importation des commandes depuis Google Sheets ou Shopify.
+•	Assurer un suivi en temps réel des stocks par client.
+•	Permettre la gestion complète du cycle de vie d'une commande, de son importation à sa livraison.
+•	Offrir à chaque client un tableau de bord personnalisé.
+•	Faciliter la répartition des tâches entre les membres de l'équipe Zelabs.
+•	Garantir la traçabilité et l'audit de toutes les opérations effectuées dans le système.
+•	Produire des statistiques et des rapports détaillés sur les performances logistiques, exportables en PDF, Excel et CSV.
+•	Réduire les erreurs liées à la gestion manuelle des données.
+1.2.3.2. Résultats
+À l'issue du projet, Zelabs devra disposer d'une plateforme fonctionnelle permettant :
+•	La gestion centralisée des clients.
+•	La gestion des produits et des stocks.
+•	L'importation automatique des commandes.
+•	Le suivi en temps réel des commandes.
+•	La gestion des statuts des commandes tout au long de leur cycle de vie.
+•	L'affectation des stocks aux membres de l'équipe.
+•	La consultation des statistiques de performance.
+•	La génération de rapports d'activité (journaliers, hebdomadaires, mensuels).
+•	La conservation de l'historique complet des opérations.
+•	La sécurisation des accès selon les rôles des utilisateurs.
+Les clients devront pouvoir consulter à tout moment l'évolution de leurs activités sans avoir à contacter directement les équipes Zelabs.
+1.3. ÉTUDE DE L'EXISTANT
+L'existant repose sur une gestion semi-manuelle via des tableurs partagés (Google Sheets), la plateforme e-commerce Shopify côté marchands, et des échanges WhatsApp pour la coordination des équipes de closing et de livraison. Les commandes sont suivies au fil de l'eau par les agents, qui consignent manuellement l'état d'avancement de chaque commande et communiquent les instructions de livraison par message instantané. Le suivi des stocks repose lui aussi sur des fichiers partagés mis à jour manuellement par les agents de closing au fur et à mesure des réceptions et des sorties de marchandises.
+1.4. CRITIQUE DE L'EXISTANT
+Bien que cette méthode ait permis le démarrage de l'activité, elle freine aujourd'hui la croissance de Zelabs. L'absence de journalisation empêche tout audit fiable, et l'utilisation de WhatsApp pour le suivi des livreurs rend l'information volatile et difficile à consolider pour la production de rapports de performance. De plus, les clients marchands n'ont aucune visibilité directe sur leurs stocks et doivent solliciter les équipes internes pour obtenir un point de situation, ce qui alourdit la charge opérationnelle et retarde la prise de décision. Enfin, la dispersion des outils (Shopify, Sheets, WhatsApp) multiplie les points de rupture et les risques d'erreur de ressaisie entre systèmes non connectés entre eux.
+1.5. PROPOSITIONS ET CHOIX DE SOLUTIONS
+Avant d'arrêter le choix définitif de la solution ZLMS, plusieurs pistes ont été envisagées pour répondre à la problématique de Zelabs. Cette section les évalue sur le plan technique puis financier, avant de justifier le choix retenu.
+1.5.1. Évaluations techniques des solutions
+❖ Solution 1 : développement d'une plateforme web sur mesure (ZLMS)
+Cette solution consiste à concevoir et développer une application web centralisée, propre à Zelabs, intégrant l'importation automatique des commandes (Shopify, Google Sheets), la gestion des stocks, des commandes et des livraisons, ainsi qu'un tableau de bord dédié à chaque client marchand.
+Avantages :
+•	Solution entièrement adaptée aux processus métier réels de Zelabs (rôles, statuts, règles de commission).
+•	Indépendance vis-à-vis d'outils tiers et maîtrise complète de l'évolution du système.
+•	Possibilité d'intégrer nativement plusieurs sources de commandes (Shopify, Google Sheets, CSV) et plusieurs clients marchands.
+Inconvénients :
+•	Temps et ressources de développement plus importants qu'une solution existante.
+•	Nécessité d'assurer soi-même l'hébergement, la maintenance et la sécurité de la plateforme.
+❖ Solution 2 : [À COMPLÉTER]
+[À COMPLÉTER - décrire une solution alternative réellement envisagée : par exemple l'utilisation d'un outil existant (ERP, plugin Shopify de gestion logistique, outil low-code de type Airtable/ClickUp, etc.). Préciser en quoi elle aurait pu répondre au besoin de Zelabs.]
+Avantages :
+•	[À COMPLÉTER]
+Inconvénients :
+•	[À COMPLÉTER]
+[Solution 3 (optionnelle, à ajouter si une troisième piste a été évaluée) : À COMPLÉTER]
+1.5.2. Évaluations financières des solutions proposées
+Solution 1 : Plateforme ZLMS sur mesure
+
+A. Coût du matériel (développement)
+- Ordinateur portable développement (déjà disponible) : 0 FCFA
+- Serveur de développement local (XAMPP/Docker) : 0 FCFA (open source)
+- Total matériel développement : 0 FCFA
+
+B. Coût de conception et développement
+- Étude et analyse (80 heures × 2 500 FCFA) : 200 000 FCFA
+- Conception UML et architecture (120 heures × 2 500 FCFA) : 300 000 FCFA
+- Développement backend Laravel (300 heures × 3 000 FCFA) : 900 000 FCFA
+- Développement frontend Livewire/Tailwind (200 heures × 2 500 FCFA) : 500 000 FCFA
+- Tests et recettes (80 heures × 2 000 FCFA) : 160 000 FCFA
+- Documentation (40 heures × 2 000 FCFA) : 80 000 FCFA
+- Total main d'œuvre : 2 140 000 FCFA
+
+C. Coût d'hébergement annuel
+- Serveur VPS (4 CPU, 8 GB RAM, 160 GB SSD) : 180 000 FCFA/an
+- Base de données PostgreSQL gérée : 120 000 FCFA/an
+- Nom de domaine .com : 15 000 FCFA/an
+- Certificat SSL Let's Encrypt : 0 FCFA (gratuit)
+- Total hébergement : 315 000 FCFA/an
+
+COÛT TOTAL SOLUTION 1 (première année) : 2 455 000 FCFA
+
+
+Solution 2 : Utilisation d'un ERP existant (ex: Odoo)
+
+A. Coût des licences
+- Licences Odoo Enterprise (5 utilisateurs) : 1 800 000 FCFA/an
+- Module Inventaire : inclus
+- Module Ventes : inclus
+- Module Livraison : inclus
+
+B. Coût de paramétrage et personnalisation
+- Analyse des besoins et paramétrage (120 heures × 3 500 FCFA) : 420 000 FCFA
+- Développement modules personnalisés (160 heures × 4 000 FCFA) : 640 000 FCFA
+- Formation des utilisateurs (40 heures × 2 500 FCFA) : 100 000 FCFA
+- Total paramétrage : 1 160 000 FCFA
+
+C. Coût d'hébergement annuel
+- Serveur VPS Odoo (8 GB RAM) : 240 000 FCFA/an
+- Maintenance Odoo : 300 000 FCFA/an
+- Total hébergement : 540 000 FCFA/an
+
+COÛT TOTAL SOLUTION 2 (première année) : 3 500 000 FCFA
+
+
+Solution 3 : Plateforme Low-Code (ex: Airtable + Zapier)
+
+A. Coût des abonnements
+- Airtable Pro (5 utilisateurs) : 240 000 FCFA/an
+- Zapier Professional (automatisations) : 180 000 FCFA/an
+- Total abonnements : 420 000 FCFA/an
+
+B. Coût de configuration
+- Configuration des bases et automatisations (80 heures × 2 000 FCFA) : 160 000 FCFA
+- Formation utilisateurs (20 heures × 2 000 FCFA) : 40 000 FCFA
+- Total configuration : 200 000 FCFA
+
+COÛT TOTAL SOLUTION 3 (première année) : 620 000 FCFA
+
+TABLEAU COMPARATIF :
+| Solution | Coût Année 1 | Coût Année 2+ | Maîtrise | Personnalisation |
+|----------|-------------|---------------|----------|------------------|
+| ZLMS sur mesure | 2 455 000 FCFA | 315 000 FCFA | Totale | Illimitée |
+| ERP Odoo | 3 500 000 FCFA | 2 340 000 FCFA | Limitée | Coûteuse |
+| Low-Code Airtable | 620 000 FCFA | 420 000 FCFA | Nulle | Très limitée |
+1.5.3. Choix de la solution
+Le choix de la plateforme ZLMS sur mesure (Solution 1) s'impose pour les raisons suivantes :
+
+Critères techniques :
+1. Adéquation parfaite : Le processus métier spécifique de Zelabs (closing téléphonique, gestion multi-clients avec isolation stricte des données, cycle de 13 statuts de commande, double système de statuts commande/livraison) ne correspond à aucun ERP standard du marché.
+
+2. Performance et scalabilité : Laravel 13 + PostgreSQL en production offre une architecture optimisée pour gérer la croissance future (passage de 5 à 50 clients marchands sans refonte).
+
+3. Sécurité et conformité : Contrôle total sur les données sensibles (tokens Shopify, informations clients) avec hébergement maîtrisé, audit trail complet intégré nativement.
+
+4. Intégrations multiples : Connexion simultanée Shopify, Google Sheets et import CSV impossible avec les solutions low-code, coûteuse à développer sur Odoo.
+
+Critères financiers :
+1. Rentabilité dès la 2e année : Bien que l'investissement initial soit supérieur à la Solution 3, le coût annuel récurrent (315 000 FCFA) est inférieur aux licences Airtable/Zapier (420 000 FCFA) et représente moins de 15% du coût d'Odoo (2 340 000 FCFA).
+
+2. Pas de dépendance aux licences : Contrairement à Odoo qui nécessite un renouvellement annuel obligatoire de 1 800 000 FCFA, ZLMS appartient à Zelabs sans coût de licence.
+
+3. Évolutions gratuites : Tout ajout de fonctionnalité se limite au coût de développement, contre des modules payants sur Odoo (50 000 à 300 000 FCFA par module).
+
+Critères stratégiques :
+1. Indépendance technologique : Zelabs ne dépend d'aucun éditeur tiers pour faire évoluer ou corriger son système.
+
+2. Avantage concurrentiel : La plateforme devient un actif de l'entreprise, potentiellement commercialisable auprès d'autres acteurs de la logistique e-commerce en Afrique.
+
+3. Capitalisation du savoir-faire : La documentation et l'architecture développées constituent un patrimoine technique réutilisable.
+
+En conclusion, malgré un investissement initial de 2 455 000 FCFA, la solution ZLMS sur mesure s'avère la plus pertinente sur le plan technico-économique à moyen terme (3 ans et plus) et la seule à répondre exhaustivement aux exigences métier de Zelabs.1.6. PLANNING PRÉVISIONNEL DE RÉALISATION
+Tableau 2: Planning prévisionnel de réalisation
+Phase	Durée estimée
+Étude du thème et cadrage	1 semaine
+Analyse et conception UML (processus 2TUP)	3 semaines
+Réalisation et implémentation (développement)	6 semaines
+Tests fonctionnels, recettes et corrections	1 semaine
+Déploiement et finalisation de la rédaction	1 semaine
+ 
+ 
+PARTIE 2 : ANALYSE ET CONCEPTION
+Cette phase constitue l'étape essentielle de la réalisation d'un projet informatique, car elle décrit le fonctionnement du futur système à travers des modèles abstraits. Elle permet de transformer les exigences du cahier des charges en une architecture logicielle cohérente avant la phase de développement proprement dite.
+2.1. CHOIX DE LA MÉTHODE D'ANALYSE ET JUSTIFICATION
+2.1.1. Langage de modélisation : UML
+Pour la spécification et la visualisation des artefacts de notre système, nous avons adopté UML (Unified Modeling Language). Ce choix se justifie par son approche orientée objet qui offre une grande modularité, facilite la maintenance et permet de relier fidèlement le modèle au monde réel. UML fournit une notation graphique standardisée pour représenter les structures (classes) et les comportements (cas d'utilisation, séquences, activités) du système.
+2.1.2. Processus d'analyse : 2TUP
+Nous utilisons la démarche 2TUP (Two Tracks Unified Process). Ce processus en « Y » sépare les développements en deux branches distinctes :
+•	La branche fonctionnelle : qui capitalise la connaissance métier et se concentre sur les besoins des utilisateurs.
+•	La branche technique : qui traite de l'architecture logicielle et des choix technologiques indépendamment des fonctions métier. Ce cycle permet de minimiser les risques en validant l'architecture technique dès les premières étapes du projet.
+Les deux branches convergent ensuite vers une phase de conception applicative puis de réalisation, garantissant que les choix techniques (Laravel, MySQL en développement et PostgreSQL en production) restent en permanence alignés avec les besoins fonctionnels exprimés par Zelabs.
+2.2. CHOIX DE L'OUTIL DE MODÉLISATION ET JUSTIFICATION
+Notre choix s'est porté sur Draw.io (diagrams.net). Cet outil gratuit et open-source permet de créer des diagrammes UML complets tout en facilitant la collaboration et la sauvegarde via des services cloud comme GitHub ou Google Drive. Les maquettes d'interface ont, quant à elles, été réalisées avec Figma, afin de valider l'ergonomie des tableaux de bord avant leur implémentation en Blade/Livewire.
+2.3. ÉTUDE DÉTAILLÉE DE LA SOLUTION
+2.3.1. Étude préliminaire
+Pour pallier ces insuffisances, nous proposons le développement de la plateforme ZLMS (Zelabs Logistics Management System). Il s'agit d'une application web robuste s'appuyant sur les technologies suivantes :
+•	Backend : langage PHP 8.3 avec le framework Laravel 13, pour la sécurité et la rapidité de développement.
+•	Base de données : MySQL en environnement de développement local, PostgreSQL en production, pour assurer l'intégrité et la fiabilité des données transactionnelles.
+•	Frontend : Blade, Livewire, Tailwind CSS et JavaScript, pour une interface utilisateur réactive et ergonomique.
+Le tableau suivant synthétise, pour chaque module identifié lors de l'analyse, les fonctionnalités couvertes par la plateforme ZLMS :
+Tableau 3: Modules et fonctionnalités
+Module	Fonctionnalités
+Gestion des utilisateurs	Authentification sécurisée, gestion des rôles et des permissions, gestion des profils utilisateurs, réinitialisation de mot de passe.
+Gestion des clients	Création des comptes clients, gestion des informations clients, association des produits aux clients, consultation des activités du client.
+Gestion des produits	Création, modification et suppression des produits, gestion des références produits et des catégories.
+Gestion des stocks	Enregistrement des entrées et des sorties de stock, consultation du stock disponible, historique des mouvements de stock, alertes de stock faible.
+Gestion des commandes	Importation automatique des commandes (Shopify / Google Sheets / CSV), consultation des commandes, recherche et filtrage, mise à jour des statuts, affectation des commandes aux agents.
+Gestion des livraisons	Attribution des commandes aux livreurs, suivi des livraisons, validation des livraisons, gestion des retours.
+Tableau de bord client	Visualisation du stock disponible et restant, des revenus, du chiffre d'affaires, du pourcentage Zelabs, du nombre de commandes (reçues, livrées, rejetées, annulées), du taux de livraison et de l'évolution des ventes.
+Tableau de bord administrateur	Visualisation du nombre total de clients, de commandes et de livraisons, des statistiques globales, des performances des équipes et des performances par pays.
+Journalisation et audit	Enregistrement de l'utilisateur concerné, de l'action effectuée, de la date et de l'heure, ainsi que des anciennes et nouvelles valeurs pour chaque opération réalisée dans le système.
+Rapports et statistiques	Génération de rapports journaliers, hebdomadaires et mensuels, avec export au format PDF, Excel et CSV.
+Gestion des boutiques	Création et édition des boutiques d'un client, association de la source d'import (Shopify ou Google Sheets), activation/désactivation, gestion du catalogue de produits par boutique.
+Chat communautaire	Échange de messages entre l'équipe Zelabs et les clients, partage d'indicateurs de performance, envoi de pièces jointes (images, PDF, documents, 10 Mo maximum).
+Notifications	Alertes de stock faible, notification de préparation de commande, et autres événements système adressés à l'utilisateur concerné.
+Au fil du développement, la réalisation a dépassé ce périmètre contractuel initial pour intégrer des modules complémentaires apparus nécessaires en cours de projet : la gestion des boutiques (Stores) permettant à un client de relier plusieurs sources Shopify ou Google Sheets, un chat communautaire entre l'équipe Zelabs et ses clients, un système de notifications internes, ainsi qu'un import de commandes par fichier CSV en complément des connecteurs Shopify et Google Sheets. Ces ajouts sont détaillés dans les sections consacrées à la modélisation (Partie 2) et à la réalisation technique (Partie 3).
+2.3.2. Identification des acteurs
+Le système est conçu avec une gestion multi-rôles offrant une interface et des droits adaptés à chaque type d'utilisateur. Quatre acteurs principaux ont été identifiés pour la modélisation des cas d'utilisation :
+L'Administrateur
+•	Gestion complète des utilisateurs, des rôles et des permissions.
+•	Création et gestion des comptes clients et association des produits aux clients.
+•	Supervision globale des opérations de closing, de stockage et de livraison.
+•	Consultation des statistiques globales, des performances des équipes et des performances par pays.
+•	Génération et export des rapports d'activité (PDF, Excel, CSV).
+•	Supervision de la journalisation et de l'audit de toutes les opérations effectuées dans le système.
+L'Agent de closing
+•	Consultation des commandes importées automatiquement depuis Shopify / Google Sheets.
+•	Traitement des commandes : confirmation ou refus (mise à jour des statuts Nouvelle, En attente, En cours de closing, Confirmée, Refusée).
+•	Recherche et filtrage des commandes qui lui sont affectées.
+•	Création, modification et suppression des produits et des catégories de produits.
+•	Enregistrement des entrées et des sorties de stock, consultation du stock disponible et de l'historique des mouvements.
+•	Réception des alertes de stock faible.
+•	Affectation et délégation de la gestion du stock aux membres de son équipe.
+L'Agent de livraison
+•	Réception des commandes confirmées et affectées pour livraison.
+•	Mise à jour du statut de livraison (Préparée, Expédiée, En livraison, Livrée, Échec de livraison, Détournée, Retournée).
+•	Gestion des retours de commandes.
+•	Validation des livraisons effectuées auprès des clients finaux.
+Le Client (Marchand)
+•	Consultation en temps réel de son stock disponible et de son stock restant.
+•	Suivi des commandes reçues, en cours, livrées, rejetées, annulées et retournées.
+•	Consultation de son tableau de bord personnalisé (revenus, chiffre d'affaires, pourcentage Zelabs, taux de livraison, évolution des ventes).
+•	Consultation de l'historique complet de ses activités sans avoir à contacter directement les équipes Zelabs.
+2.3.3. Réconciliation entre acteurs métier et rôles techniques
+Une lecture attentive du projet fait apparaître un écart apparent entre les quatre (4) acteurs opérationnels retenus pour le modèle des cas d'utilisation (Administrateur, Agent de closing, Agent de livraison, Client) et les six (6) valeurs de rôle définies dans le modèle de données de l'application (admin, accueil, stock_manager, closing_agent, delivery_agent, client). Cette section a pour objet d'expliquer et de justifier cet écart, plutôt que de le considérer comme une incohérence.
+Le cahier des charges initial identifiait cinq rôles principaux pour la gestion des utilisateurs : Administrateur, Gestionnaire de stock, Agent de closing, Agent de livraison et Client. Au moment de l'analyse fonctionnelle (cahier d'analyse), il a été constaté que les responsabilités du Gestionnaire de stock - enregistrement des entrées/sorties, consultation du stock disponible, transfert du stock physique au livreur, réception des alertes de stock faible - recoupaient très largement celles déjà confiées à l'Agent de closing dans le processus métier réel de Zelabs, notamment parce qu'un même agent traite à la fois la confirmation d'une commande et la disponibilité du produit associé. La règle de gestion « Un Agent de closing peut affecter et déléguer la gestion du stock à un ou plusieurs membres de son équipe » illustre bien ce fonctionnement : la gestion du stock n'est pas exercée par un acteur isolé, mais rattachée organiquement au périmètre de l'Agent de closing, qui peut lui-même la déléguer.
+Une même logique de rattachement organique explique la sixième valeur de rôle, accueil, elle aussi absente des quatre acteurs métier retenus pour les diagrammes de cas d'utilisation. Dans le processus opérationnel de Zelabs, la répartition des commandes préparées entre les agents de livraison et la consultation des performances des agents de closing sont assurées par un poste d'accueil, distinct de l'Agent de closing et de l'Agent de livraison, mais dont les actions (affectation, consultation) recoupent des cas d'utilisation déjà couverts par les vues Administrateur et Agent de livraison du modèle métier. Le rôle accueil a donc été conservé au niveau technique, avec ses propres permissions (accès aux pages de répartition des livraisons et de performance des closers), sans faire l'objet d'un acteur distinct au niveau de l'analyse fonctionnelle.
+Pour cette raison, le modèle des cas d'utilisation a été volontairement simplifié à quatre acteurs principaux, afin de refléter fidèlement l'organisation opérationnelle de Zelabs et de garantir une meilleure lisibilité des diagrammes. Le diagramme d'activité du processus de commande (voir Figure 7) matérialise d'ailleurs cette fusion en représentant un couloir d'activités unique « Administrateur / Stock Manager », traduisant le fait que ces deux profils peuvent, selon le contexte, exercer les mêmes opérations de gestion de stock.
+En revanche, au niveau du modèle de données et de la table des utilisateurs (voir diagramme de classes, Figure 1), la colonne role conserve six valeurs possibles, dont stock_manager, distincte de closing_agent, et accueil, distincte de delivery_agent. Ce choix technique a été maintenu pour deux raisons : d'une part, préserver l'alignement avec le cahier des charges contractuel qui mentionne explicitement le rôle de Gestionnaire de stock ; d'autre part, anticiper une évolution future de l'organisation de Zelabs, où la fonction de gestion des stocks pourrait être confiée à un agent dédié, et où le poste d'accueil pourrait évoluer vers un périmètre plus autonome, sans nécessiter de migration de schéma ni de refonte du système de permissions (RBAC), puisque les valeurs de rôle existent déjà dans le modèle.
+Le tableau ci-dessous synthétise cette réconciliation :
+Tableau 4: Synthèse de la réconciliation acteurs métier / rôles techniques
+Niveau	Rôles / acteurs retenus	Justification
+Cas d'utilisation (métier)	Administrateur, Agent de closing, Agent de livraison, Client (4)	Reflète l'organisation réelle observée chez Zelabs : la gestion du stock est exercée par l'Agent de closing, qui peut la déléguer.
+Modèle de données / RBAC (technique)	admin, accueil, stock_manager, closing_agent, delivery_agent, client (6)	Conserve la conformité avec le cahier des charges contractuel, anticipe une séparation future du rôle de gestion des stocks, et permet au poste d'accueil de disposer de permissions propres pour la répartition des livraisons, sans migration de schéma.
+
+En pratique, les rôles stock_manager et accueil sont donc disponibles dans le système et peuvent être attribués à tout moment à un utilisateur par l'Administrateur ; le premier hérite des permissions relatives à la gestion des produits et des stocks, aujourd'hui exercées par défaut par les agents de closing, tandis que le second hérite des permissions de répartition des livraisons et de consultation des performances des closers, présentées en détail dans la matrice RBAC (section 3.3.1).
+2.3.4. Tableau Acteur / Objet
+Le tableau ci-dessous synthétise, pour chaque acteur du système, les principales actions réalisées et les modules concernés :
+
+Tableau 5: Acteur / Objet
+Acteur	Description	Module
+Administrateur	Gestion complète des utilisateurs, des rôles et des permissions.	Gestion des utilisateurs, Sécurité
+Administrateur	Supervision globale des opérations et consultation des statistiques.	Tableau de bord administrateur, Rapports et statistiques
+Administrateur	Consultation de la journalisation et de l'audit des opérations.	Journalisation et audit
+Agent de closing	Gestion des produits, des catégories et des mouvements de stock.	Gestion des produits, Gestion des stocks
+Agent de closing	Affectation du stock aux membres de l'équipe.	Gestion des stocks
+Agent de closing	Traitement et confirmation des commandes importées automatiquement.	Gestion des commandes
+Agent de closing	Mise à jour des statuts de commande (Confirmée, Refusée, etc.).	Gestion des commandes
+Agent de livraison	Attribution, suivi et validation des livraisons.	Gestion des livraisons
+Agent de livraison	Gestion des retours de commandes.	Gestion des livraisons
+Client	Consultation du stock, des commandes et des statistiques personnelles.	Tableau de bord client
+Client	Suivi en temps réel de ses commandes et de ses livraisons.	Gestion des commandes, Gestion des livraisons
+2.3.5. Règles de gestion
+•	Un client peut posséder plusieurs produits, mais un produit est rattaché à un seul client.
+•	Une commande est associée à un seul client et peut contenir un ou plusieurs produits.
+•	Toute commande importée doit être traitée par un agent de closing avant confirmation.
+•	Une commande confirmée est ensuite affectée à un agent de livraison pour traitement.
+•	Un produit ne peut être vendu que si le stock disponible est suffisant.
+•	Toute entrée ou sortie de stock doit être enregistrée et horodatée.
+•	Une commande ne peut avoir qu'un seul statut actif à un instant donné, parmi : Nouvelle, En attente, En cours de closing, Confirmée, Refusée, Préparée, Expédiée, En livraison, Livrée, Retournée, Annulée, Échec de livraison, Détournée.
+•	Toute action effectuée sur une commande ou sur un stock doit être journalisée (utilisateur concerné, action effectuée, date et heure, anciennes et nouvelles valeurs).
+•	Un Agent de closing peut affecter et déléguer la gestion du stock à un ou plusieurs membres de son équipe.
+•	Un client ne peut consulter que les données qui lui sont propres (stock, commandes, statistiques).
+•	Un rapport (journalier, hebdomadaire ou mensuel) peut être généré et exporté par l'administrateur ou par le client, selon ses propres données.
+•	Un utilisateur suspendu ou désactivé ne peut plus accéder à la plateforme ni initier de nouvelles opérations.
+•	Trois montants de commission - Zelabs (4000 FCFA), agent de closing (1000 FCFA) et agent de livraison (1500 FCFA) par produit livré - sont définis dans une table de paramètres configurable (settings) plutôt que codés en dur, afin de pouvoir être ajustés par l'Administrateur sans intervention technique. Ces montants servent de base au calcul du revenu et des indicateurs de performance affichés dans le tableau de bord et les rapports, à partir du volume de produits livrés avec succès.
+2.3.6. CAPTURE DES BESOINS FONCTIONNELS - CAS D'UTILISATION
+Compte tenu de la richesse fonctionnelle du système et de la diversité des acteurs, le diagramme de cas d'utilisation est présenté en cinq (5) vues : une vue d'ensemble au niveau du système, puis une vue détaillée par acteur principal, afin de garantir une meilleure lisibilité de l'ensemble des interactions.
+2.3.6.1. Vue d'ensemble du système
+ 
+Figure 2 : diagramme de cas d'utilisation - Système
+2.3.6.2. Vue Administrateur
+ 
+Figure 3 : diagramme de cas d'utilisation - Administrateur
+2.3.6.3. Vue Agent de closing
+ 
+Figure 4 : diagramme de cas d'utilisation - Agent de closing
+2.3.6.4. Vue Agent de livraison
+ 
+Figure 5 : diagramme de cas d'utilisation - Agent de livraison
+2.3.6.5. Vue Client
+ 
+Figure 6 : diagramme de cas d'utilisation - Client
+2.3.6.6. Cas d'utilisation complémentaires (back-office)
+En complément des cinq vues précédentes, qui couvrent le cœur du processus métier (importation, closing, stock, livraison, tableaux de bord), le système offre un ensemble de cas d'utilisation de back-office apparus au fil du développement. Ils ne font pas l'objet d'une vue UML dédiée pour préserver la lisibilité des diagrammes déjà présentés, mais sont listés ici par souci d'exhaustivité :
+•	Gérer les boutiques : création, édition et activation des boutiques d'un client (Administrateur, Client).
+•	Gérer les utilisateurs : création, suspension et attribution des rôles (Administrateur).
+•	Consulter le journal d'audit : traçabilité des opérations critiques (Administrateur).
+•	Paramétrer les commissions : ajustement des montants Zelabs, closing et livraison (Administrateur).
+•	Échanger via le chat communautaire : messages et pièces jointes entre les clients ( Client).
+•	Préparer une commande : constitution physique de la commande avant expédition ( Stock Manager).
+•	Accueillir et répartir les commandes préparées : affectation aux agents de livraison et consultation des performances des closers (Accueil).
+•	Gérer le closing des livraisons : suivi rapproché des livraisons par l'agent de closing (Agent de closing).
+•	Consulter la liste des livraisons : vue consolidée pour l'agent de livraison (Agent de livraison).
+•	Importer des commandes par fichier CSV : alternative aux connecteurs Shopify et Google Sheets (Client, Administrateur).
+•	Simuler des commandes Shopify : génération de commandes fictives à des fins de test en environnement de développement (Administrateur).
+2.3.7. DESCRIPTION TEXTUELLE DES CAS D'UTILISATION
+Cette section présente la description textuelle détaillée des principaux cas d'utilisation identifiés pour la plateforme ZLMS. Chaque fiche décrit les interactions entre les acteurs et le système, ainsi que les scénarios alternatifs et d'exception associés.
+2.3.7.1. Cas d'utilisation - S'authentifier
+Tableau 6: Cas d'utilisation - S'authentifier
+Champ	Détail
+Titre	S'authentifier
+Résumé	Permettre à un utilisateur (Administrateur, Agent de closing, Agent de livraison ou Client) de se connecter à la plateforme ZLMS.
+Acteurs	Administrateur, Agent de closing, Agent de livraison, Client
+Préconditions	Le compte utilisateur existe dans le système et son rôle a été défini.
+Scénario nominal :
+1. L'utilisateur ouvre l'application et accède au formulaire de connexion.
+2. L'utilisateur saisit son identifiant (email) et son mot de passe.
+3. L'utilisateur valide le formulaire.
+4. Le système vérifie les identifiants auprès de la base de données.
+5. Le système accorde l'accès et redirige l'utilisateur vers le tableau de bord correspondant à son rôle.
+Scénario(s) alternatif(s) :
+A1 : Réinitialisation de mot de passe (déclenchée avant l'étape 3 du scénario nominal)
+1. L'utilisateur clique sur « Mot de passe oublié ».
+2. Le système envoie un lien de réinitialisation à l'adresse email associée au compte.
+3. L'utilisateur définit un nouveau mot de passe et retourne au formulaire de connexion.
+Scénario(s) d'exception :
+E1 : Identifiants incorrects (déclenché à l'étape 4 du scénario nominal)
+1. Le système ne parvient pas à valider l'email ou le mot de passe saisis.
+2. Le système affiche le message « Identifiants invalides ».
+Fin en échec - retour à l'étape 2 du scénario nominal.
+E2 : Compte suspendu ou désactivé (déclenché à l'étape 4 du scénario nominal)
+1. Le système détecte que le compte de l'utilisateur a été suspendu par l'administrateur.
+2. Le système bloque l'accès et affiche « Votre compte est actuellement suspendu, veuillez contacter l'administrateur ».
+Fin en échec.
+2.3.7.2. Cas d'utilisation - Importer automatiquement les commandes
+Tableau 7: Cas d'utilisation - Importer automatiquement les commandes
+Champ	Détail
+Titre	Importer automatiquement les commandes
+Résumé	Permettre l'importation automatique des commandes reçues sur Shopify (via Google Sheets ou une intégration directe) vers la plateforme ZLMS.
+Acteurs	Système, Agent de closing
+Préconditions	Le compte du client est actif et sa boutique Shopify (ou son fichier Google Sheets) est correctement connectée à la plateforme.
+Scénario nominal :
+1. Le système interroge périodiquement la source de commandes (Shopify / Google Sheets) du client.
+2. Le système détecte une ou plusieurs nouvelles commandes non encore importées.
+3. Le système crée les commandes correspondantes dans la base de données avec le statut « Nouvelle ».
+4. Le système journalise l'opération d'importation (date, heure, nombre de commandes importées).
+5. Le système notifie les agents de closing concernés de l'arrivée de nouvelles commandes.
+6. L'agent de closing consulte la liste des commandes nouvellement importées depuis son tableau de bord.
+Scénario(s) alternatif(s) :
+A1 : Importation manuelle (déclenchée à l'étape 1 du scénario nominal)
+1. Un agent de closing ou l'administrateur déclenche manuellement une synchronisation.
+2. Retour à l'étape 2 du scénario nominal.
+Scénario(s) d'exception :
+E1 : Échec de connexion à la source de données (déclenché à l'étape 1 du scénario nominal)
+1. Le système ne parvient pas à accéder à Shopify ou au fichier Google Sheets du client.
+2. Le système journalise l'échec et affiche une alerte à l'administrateur.
+Fin en échec - une nouvelle tentative est programmée automatiquement.
+E2 : Commande dupliquée (déclenché à l'étape 3 du scénario nominal)
+1. Le système détecte qu'une commande importée existe déjà dans la base de données.
+2. Le système ignore la commande en doublon et journalise l'incident.
+Fin en échec.
+2.3.7.3. Cas d'utilisation - Traiter une commande (closing)
+Tableau 8: Cas d'utilisation - Traiter une commande (closing)
+Champ	Détail
+Titre	Traiter une commande (closing)
+Résumé	Permettre à un agent de closing de confirmer ou de refuser une commande importée.
+Acteurs	Agent de closing
+Préconditions	L'agent de closing est authentifié. La commande a le statut « Nouvelle » ou « En attente ».
+Scénario nominal :
+1. L'agent de closing accède à la liste des commandes qui lui sont affectées.
+2. L'agent de closing sélectionne une commande et consulte son détail.
+3. L'agent de closing contacte le client final pour confirmer la commande (selon le processus métier de Zelabs).
+4. L'agent de closing met à jour le statut de la commande (« Confirmée » ou « Refusée »).
+5. Le système enregistre le nouveau statut et journalise l'action (utilisateur, date, ancien et nouveau statut).
+6. Le système notifie l'agent de closing lorsque la commande est confirmée, afin de préparer l'affectation à la livraison.
+Scénario(s) alternatif(s) :
+A1 : Mise en attente de la commande (déclenchée à l'étape 4 du scénario nominal)
+1. L'agent de closing n'obtient pas de réponse du client final et place la commande au statut « En attente ».
+2. Retour à l'étape 1 du scénario nominal ultérieurement.
+Scénario(s) d'exception :
+E1 : Commande déjà traitée (déclenché à l'étape 2 du scénario nominal)
+1. Le système détecte que la commande a déjà été traitée par un autre agent.
+2. Le système affiche le message « Cette commande a déjà été traitée » et bloque la modification.
+Fin en échec - retour à l'étape 1 du scénario nominal.
+2.3.7.4. Cas d'utilisation - Gérer les mouvements de stock
+Tableau 9: Cas d'utilisation - Gérer les mouvements de stock
+Champ	Détail
+Titre	Gérer les mouvements de stock
+Résumé	Permettre à l'agent de closing (ou, le cas échéant, au titulaire du rôle stock_manager) d'enregistrer les entrées et sorties de stock et de consulter le stock disponible.
+Acteurs	Agent de closing
+Préconditions	L'agent de closing est authentifié. Le produit concerné existe dans le système.
+Scénario nominal :
+1. L'agent de closing accède à la section « Gestion des stocks ».
+2. L'agent de closing sélectionne un produit et choisit le type de mouvement (entrée ou sortie).
+3. L'agent de closing renseigne la quantité concernée et valide.
+4. Le système vérifie la cohérence de l'opération (quantité disponible suffisante pour une sortie).
+5. Le système met à jour le stock disponible et enregistre le mouvement dans l'historique.
+6. Le système journalise l'opération (utilisateur, date, ancienne et nouvelle quantité).
+Scénario(s) alternatif(s) :
+A1 : Alerte de stock faible (déclenchée à l'étape 5 du scénario nominal)
+1. Le système détecte que le stock restant du produit est inférieur au seuil défini.
+2. Le système déclenche une alerte de stock faible visible par l'agent de closing et le client concerné.
+3. Retour à l'étape 6 du scénario nominal.
+Scénario(s) d'exception :
+E1 : Stock insuffisant pour une sortie (déclenché à l'étape 4 du scénario nominal)
+1. Le système constate que la quantité à sortir est supérieure au stock disponible.
+2. Le système bloque l'opération et affiche « Stock insuffisant pour réaliser cette sortie ».
+Fin en échec - retour à l'étape 3 du scénario nominal.
+2.3.7.5. Cas d'utilisation - Affecter une commande à un agent de livraison
+Tableau 10: Cas d'utilisation - Affecter une commande à un agent de livraison
+Champ	Détail
+Titre	Affecter une commande à un agent de livraison
+Résumé	Permettre à l'agent de closing ou à l'administrateur d'attribuer une commande confirmée et préparée à un agent de livraison.
+Acteurs	Agent de closing, Administrateur
+Préconditions	La commande a le statut « Confirmée » ou « Préparée ». Au moins un agent de livraison est disponible.
+Scénario nominal :
+1. L'agent de closing accède à la liste des commandes confirmées en attente d'affectation.
+2. L'agent de closing sélectionne une commande puis choisit un agent de livraison disponible.
+3. L'agent de closing valide l'affectation.
+4. Le système met à jour le statut de la commande (« Préparée » puis « Expédiée » selon l'avancement) et l'associe à l'agent de livraison choisi.
+5. Le système notifie l'agent de livraison de la nouvelle affectation.
+6. Le système journalise l'opération d'affectation.
+Scénario(s) alternatif(s) :
+A1 : Réaffectation d'une commande (déclenchée à l'étape 2 du scénario nominal)
+1. L'agent de closing retire une commande déjà affectée à un agent de livraison.
+2. L'agent de closing l'attribue à un autre agent de livraison disponible.
+3. Retour à l'étape 3 du scénario nominal.
+Scénario(s) d'exception :
+E1 : Aucun agent de livraison disponible (déclenché à l'étape 2 du scénario nominal)
+1. Le système constate qu'aucun agent de livraison n'est disponible pour la zone concernée.
+2. Le système affiche le message « Aucun agent de livraison disponible actuellement » et place la commande en file d'attente.
+Fin en échec - retour à l'étape 1 du scénario nominal.
+2.3.7.6. Cas d'utilisation - Mettre à jour le statut d'une livraison
+Tableau 11: Cas d'utilisation - Mettre à jour le statut d'une livraison
+Champ	Détail
+Titre	Mettre à jour le statut d'une livraison
+Résumé	Permettre à l'agent de livraison de suivre et de mettre à jour l'état d'avancement d'une livraison jusqu'à sa validation ou son retour.
+Acteurs	Agent de livraison
+Préconditions	L'agent de livraison est authentifié et une commande lui a été affectée.
+Scénario nominal :
+1. L'agent de livraison consulte la liste des commandes qui lui sont affectées.
+2. L'agent de livraison sélectionne une commande et met à jour son statut (Expédiée, En livraison).
+3. L'agent de livraison se rend chez le client final pour effectuer la livraison.
+4. L'agent de livraison confirme la livraison auprès du client final.
+5. L'agent de livraison met à jour le statut de la commande à « Livrée » et valide.
+6. Le système enregistre la validation, journalise l'opération et notifie le client de Zelabs concerné.
+Scénario(s) alternatif(s) :
+A1 : Gestion d'un retour (déclenchée à l'étape 4 du scénario nominal)
+1. Le client final refuse la commande ou souhaite la retourner.
+2. L'agent de livraison met à jour le statut de la commande à « Retournée » et précise le motif.
+3. Le système journalise le retour et met à jour les statistiques du client.
+Scénario(s) d'exception :
+E1 : Échec de livraison (déclenché à l'étape 4 du scénario nominal)
+1. L'agent de livraison ne parvient pas à joindre le client final ou à livrer la commande.
+2. L'agent de livraison met à jour le statut de la commande à « Échec de livraison » et précise le motif.
+Fin en échec - la commande peut être réaffectée pour une nouvelle tentative.
+E2 : Commande détournée (déclenché à l'étape 3 du scénario nominal)
+1. Le système ou l'agent détecte une anomalie sur le trajet ou la remise de la commande.
+2. Le statut de la commande est mis à jour à « Détournée » et un signalement est transmis à l'administrateur.
+Fin en échec.
+2.3.7.7. Cas d'utilisation - Consulter le tableau de bord
+Tableau 12: Cas d'utilisation - Consulter le tableau de bord
+Champ	Détail
+Titre	Consulter le tableau de bord
+Résumé	Permettre à un client de suivre en temps réel l'état de son stock, de ses commandes et de ses indicateurs de performance.
+Acteurs	Client
+Préconditions	Le client est authentifié et possède au moins un produit ou une commande enregistrée sur la plateforme.
+Scénario nominal :
+1. Le client se connecte à la plateforme et accède à son tableau de bord.
+2. Le système récupère les données propres au client (stock disponible, stock restant, commandes reçues, livrées, rejetées, annulées, retournées).
+3. Le système calcule et affiche les statistiques de performance (revenus, chiffre d'affaires, pourcentage Zelabs, taux de livraison, évolution des ventes).
+4. Le client consulte les différents indicateurs et graphiques proposés.
+Scénario(s) alternatif(s) :
+A1 : Filtrage par période (déclenchée à l'étape 3 du scénario nominal)
+1. Le client sélectionne une période spécifique (jour, semaine, mois).
+2. Le système recalcule et affiche les statistiques correspondant à la période choisie.
+3. Retour à l'étape 4 du scénario nominal.
+Scénario(s) d'exception :
+E1 : Absence de données (déclenché à l'étape 2 du scénario nominal)
+1. Le système ne trouve aucune commande ni aucun mouvement de stock pour le client concerné.
+2. Le système affiche le message « Aucune donnée disponible pour le moment ».
+Fin en échec.
+2.3.7.8. Cas d'utilisation - Générer et exporter un rapport
+Tableau 13: Cas d'utilisation - Générer et exporter un rapport
+Champ	Détail
+Titre	Générer et exporter un rapport
+Résumé	Permettre à l'administrateur ou à un client de générer un rapport d'activité et de l'exporter dans le format souhaité.
+Acteurs	Administrateur, Client
+Préconditions	L'utilisateur est authentifié et dispose des droits nécessaires pour générer un rapport.
+Scénario nominal :
+1. L'utilisateur accède à la section « Rapports et statistiques ».
+2. L'utilisateur choisit la périodicité du rapport (journalier, hebdomadaire, mensuel) et, le cas échéant, les filtres souhaités.
+3. L'utilisateur clique sur « Générer le rapport ».
+4. Le système compile les données correspondantes et génère un aperçu du rapport.
+5. L'utilisateur choisit le format d'export souhaité (PDF, Excel ou CSV).
+6. Le système génère le fichier et le met à disposition au téléchargement.
+Scénario(s) d'exception :
+E1 : Aucune donnée pour la période sélectionnée (déclenché à l'étape 4 du scénario nominal)
+1. Le système ne trouve aucune donnée correspondant à la période ou aux filtres choisis.
+2. Le système affiche le message « Aucune donnée disponible pour cette période » et propose de modifier les critères.
+Fin en échec - retour à l'étape 2 du scénario nominal.
+2.3.7.9. Cas d'utilisation - Gérer les boutiques
+Tableau 14: Cas d'utilisation - Gérer les boutiques
+Champ	Détail
+Titre	Gérer les boutiques
+Résumé	Permettre à un client ou à l'administrateur de créer, modifier et activer les boutiques associées à un compte client, chacune reliée à une source d'import (Shopify ou Google Sheets).
+Acteurs	Client, Administrateur
+Préconditions	L'utilisateur est authentifié et dispose des droits nécessaires pour gérer les boutiques.
+Scénario nominal :
+1. Le client (ou l'administrateur) accède à la section « Boutiques ».
+2. Il renseigne le nom de la boutique et choisit la source d'import : URL et jeton d'accès Shopify, ou URL du Google Sheet.
+3. Le système enregistre la boutique et l'associe au compte client, avec le statut actif par défaut.
+4. Le client peut ensuite associer des produits à cette boutique, consultables séparément des autres boutiques du même client.
+5. Le client ou l'administrateur peut désactiver temporairement une boutique, ce qui suspend l'import automatique de ses commandes sans supprimer les données déjà importées.
+Scénario(s) d'exception :
+E1 : URL Shopify ou Google Sheet invalide (déclenché à l'étape 2 du scénario nominal)
+1. Le système ne parvient pas à valider l'URL ou le jeton d'accès fourni.
+2. Le système affiche un message d'erreur et invite l'utilisateur à corriger l'information saisie.
+Fin en échec - retour à l'étape 2 du scénario nominal.
+2.3.8. MODÉLISATION STATIQUE : DIAGRAMME DE CLASSES
+Le diagramme de classes ci-dessous représente la structure stable des données stockées dans PostgreSQL en production (et MySQL en développement). Il définit les entités manipulées par le système - User, Client, Store, Order, OrderItem, Product, Stock, Delivery, StockMovement, Setting, Notification, CommunityMessage et AuditLog - leurs attributs, leurs opérations, ainsi que les relations qui les unissent.
+ 
+Figure 1 : diagramme de classes
+2.3.8.1. Description des entités principales
+Tableau 15: Description des entités principales
+Entité	Rôle
+User	Représente tout utilisateur du système. Porte l'attribut role (admin, stock_manager, closing_agent, delivery_agent, client) qui détermine les droits d'accès, ainsi qu'un lien optionnel client_id lorsque l'utilisateur est un client marchand.
+Client	Représente un marchand e-commerce partenaire de Zelabs, avec ses informations de connexion à Shopify (domaine, jeton API).
+Product	Catalogue des produits d'un client, avec référence (SKU), catégorie et prix.
+Stock	Quantité disponible d'un produit, avec un seuil d'alerte (alert_threshold) et une localisation.
+Order / OrderItem	Une commande passée par un client final, rattachée à un client marchand, contenant une ou plusieurs lignes de produit (OrderItem).
+Delivery	Livraison associée à une commande, avec son propre cycle de statut (en_attente, en_cours, livrée, retournée, échouée), distinct des 13 statuts portés par la commande, ainsi que les frais de livraison, le montant encaissé en contre-remboursement et, le cas échéant, le motif d'échec et les dates de retour ou de livraison.
+StockMovement	Historique des entrées et sorties de stock (type IN/OUT), avec référence à l'opération d'origine (commande, ajustement, etc.).
+AuditLog	Journal d'audit générique, capable de tracer toute action effectuée sur n'importe quelle entité auditable (auditable_type / auditable_id) avec les anciennes et nouvelles valeurs.
+Store	Boutique appartenant à un Client, reliée à une source d'import (URL et jeton d'accès Shopify, ou URL Google Sheet) et pouvant être activée ou désactivée. Un client peut posséder plusieurs boutiques, chacune associée à son propre catalogue de produits.
+Setting	Paramètre applicatif générique sous forme clé/valeur (key, value, type, group, description), utilisé notamment pour rendre configurables les montants de commission (Zelabs, closing, livraison) sans intervention technique.
+Notification	Notification adressée à un utilisateur (type, titre, message, données contextuelles, date de lecture), déclenchée par exemple lors d'une alerte de stock faible ou de la préparation d'une commande.
+CommunityMessage	Message échangé entre un utilisateur interne et un client dans le cadre du chat communautaire, avec possibilité de partager des indicateurs (shared_metrics) et une pièce jointe (image, PDF ou document, 10 Mo maximum).
+2.3.9. Diagramme de séquences
+Deux diagrammes de séquence illustrent les échanges dynamiques entre les différents composants du système.
+a) Authentification
+Ce premier diagramme détaille l'échange entre l'utilisateur, le contrôleur d'authentification (AuthController) et la base de données lors d'une tentative de connexion, avec les deux branches alternatives (identifiants valides / invalides).
+ 
+Figure 8 : diagramme de séquence - Authentification
+b) Importation et affectation d'une commande
+Ce second diagramme retrace le cycle complet d'une commande à travers trois phases successives : l'importation depuis Shopify (création de la commande, déduction automatique du stock via le déclencheur booted() du modèle OrderItem, journalisation du mouvement de stock), la phase de closing (changement de statut à « Confirmée »), puis la phase de livraison (création de l'entité Delivery, mise à jour des statuts et journalisation dans l'AuditLog).
+ 
+Figure 9 : diagramme de séquence - Importation et affectation d'une commande
+2.3.10. Diagramme d'activité
+Le diagramme d'activité ci-dessous décrit le déroulement complet du processus métier : de la synchronisation automatique des commandes via l'API Shopify, jusqu'à la remise finale par le livreur, en passant par le contrôle de disponibilité du stock, la confirmation par l'agent de closing et la mise à jour des indicateurs de commission. Il illustre également, par son couloir fusionné « Administrateur / Stock Manager », la répartition fonctionnelle évoquée à la section 2.3.3 : la gestion du stock (vérification de disponibilité, réservation, notification de rupture) peut être exercée indifféremment par l'administrateur ou par le titulaire du rôle stock_manager.
+ 
+Figure 7 : diagramme d'activité - Importation et traitement d'une commande
+Ce diagramme met en évidence deux points de contrôle métier essentiels : la validation de la commande importée (rejet automatique si les données sont incohérentes) et la vérification de la disponibilité du stock avant réservation. En fin de processus, les indicateurs de commission - Zelabs (4000 FCFA), agent de livraison (1500 FCFA) et agent de closing (1000 FCFA) par produit, montants configurables via la table settings - sont mis à jour avant l'envoi des notifications aux utilisateurs concernés.
+2.3.11. Diagramme de contexte
+Le diagramme de contexte offre une vue d'ensemble de haut niveau du système ZLMS et de ses interactions avec les acteurs et systèmes externes : les utilisateurs internes (Administrateur, Accueil, Agent de closing, Agent de livraison, Stock Manager), les clients marchands, ainsi que les systèmes externes intégrés (API Shopify, Google Sheets).
+[À COMPLÉTER - insérer ici le diagramme de contexte (Figure à créer) ainsi qu'un paragraphe décrivant les flux d'échange représentés avec chaque acteur/système externe.]
+2.3.12. Diagramme de déploiement
+Le diagramme de déploiement représente la disposition physique des composants logiciels de ZLMS sur l'infrastructure : le serveur web exécutant l'application Laravel (PHP 8.3), le serveur de base de données PostgreSQL en production (MySQL en développement), ainsi que les postes clients accédant à l'application via un navigateur web.
+[À COMPLÉTER - insérer ici le diagramme de déploiement (Figure à créer) ainsi qu'un paragraphe précisant les nœuds, artefacts déployés et protocoles de communication entre eux (ex. HTTPS entre client et serveur web, connexion sécurisée entre serveur web et serveur de base de données).]
+ 
+ 
+PARTIE 3 : RÉALISATION ET MISE EN ŒUVRE
+La phase de réalisation consiste à mettre en action les plans élaborés précédemment pour créer le produit final. C'est l'étape où le projet prend forme à travers le codage et l'intégration des différents composants techniques.
+3.1. MATÉRIELS ET LOGICIELS UTILISÉS
+3.1.1. Matériels utilisés
+Pour le développement et les tests de la plateforme ZLMS, nous avons utilisé un équipement informatique répondant aux exigences des environnements de développement modernes :
+•	Ordinateur portable : processeur performant (type Ryzen 5 ou Core i5), 8 à 16 Go de mémoire RAM et un stockage SSD (512 Go) pour garantir la fluidité des compilations et de l'exécution des serveurs locaux.
+•	Smartphone : utilisé pour tester la réactivité de l'interface (responsive design) sur différentes résolutions d'écran.
+3.1.2. Logiciels utilisés
+La mise en œuvre a nécessité une suite logicielle spécialisée :
+•	Environnement de développement (IDE) : Visual Studio Code ou PhpStorm, choisis pour leurs fonctionnalités avancées d'autocomplétion, de débogage et leur intégration native avec Git.
+•	Gestion de version : Git associé à GitHub pour assurer la traçabilité des modifications du code source, faciliter le travail collaboratif et garantir la sauvegarde du projet sur un dépôt distant.
+•	Serveur local : XAMPP ou un environnement Docker pour simuler l'exécution du serveur web (Nginx) et de la base de données Mysql.
+•	Backend : PHP 8.3 et le framework Laravel 13  Ce choix se justifie par la syntaxe élégante de Laravel, sa sécurité native et sa vaste bibliothèque de composants.
+•	Frontend : Tailwind CSS pour une conception d'interface moderne et réactive, ainsi que Livewire pour dynamiser les composants sans écrire de JavaScript complexe.
+•	Base de données : Mysql, un système de gestion de base de données relationnelle reconnu pour sa fiabilité et sa capacité à gérer des volumes de données importants.
+3.2. ARCHITECTURES DU SYSTÈME
+3.2.1. Architecture matérielle (3-tiers)
+Nous avons opté pour une architecture en trois tiers, qui sépare l'application en trois niveaux distincts pour une maintenance facilitée :
+•	Couche de présentation : l'interface utilisateur accessible via un navigateur web.
+•	Couche de traitement (logique métier) : le serveur d'application Laravel qui traite les requêtes et applique les règles de gestion.
+•	Couche d'accès aux données : le serveur de base de données Mysql qui assure le stockage persistant des informations.
+3.2.2. Architecture logicielle (MVC)
+Le développement s'appuie sur le modèle MVC (Modèle-Vue-Contrôleur), structure native du framework Laravel :
+•	Le Modèle : gère les interactions avec la base de données Mysql (Eloquent ORM).
+•	La Vue : définit l'interface graphique via les moteurs de template Blade et les composants Livewire.
+•	Le Contrôleur : orchestre la logique, reçoit les entrées utilisateur et met à jour le modèle ou la vue en conséquence.
+3.2.3. Composants Livewire principaux
+La logique de la couche Vue est portée par dix-sept (17) composants Livewire réactifs, chacun rattaché à une route dédiée et protégé par le middleware CheckRole :
+
+| Composant | Route | Rôles autorisés | Fonction principale |
+|-----------|-------|-----------------|---------------------|
+| Dashboard | /dashboard | Tous | Tableau de bord personnalisé par rôle |
+| CommunityChat | /community-chat | admin, client, closing_agent, stock_manager | Messagerie entre Zelabs et clients |
+| ProductList | /products | admin, stock_manager, closing_agent, client | Gestion du catalogue produits |
+| OrderList | /orders | admin, closing_agent, client, stock_manager, accueil | Liste et traitement des commandes |
+| StockList | /stocks | admin, stock_manager, closing_agent, client | Consultation et gestion des stocks |
+| ClientList | /clients | admin | Gestion des clients marchands |
+| UserList | /users | admin | Gestion des utilisateurs et rôles |
+| StoreManager | /stores | admin, client | Gestion des boutiques Shopify/Google Sheets |
+| DeliveryList | /deliveries | admin, closing_agent, accueil | Suivi des livraisons |
+| ClosingAgentDelivery | /closing-deliveries | admin, closing_agent | Suivi des livraisons par le closeur |
+| AccueilDelivery | /accueil-deliveries | admin, accueil | Affectation des colis aux livreurs |
+| CloserPerformance | /closers-performance | admin, accueil | Statistiques de performance des closeurs |
+| StockOrderPreparation | /stock-preparation | admin, stock_manager | Préparation physique des commandes |
+| ShopifyImport | /import | admin, closing_agent, client | Import des commandes Shopify/Google Sheets/CSV |
+| ReportIndex | /reports | admin, closing_agent, client | Génération et export de rapports |
+| AuditIndex | /audit | admin | Journal d'audit complet du système |
+| CommissionSettings | /settings/commissions | admin | Paramétrage des montants de commission |
+| ClientPendingAssociation | /client/pending-association | client (sans client_id) | Attente d'association à un compte marchand |
+
+Cette granularité permet une mise à jour de l'interface sans rechargement complet de page, conformément à l'approche réactive de Livewire. Le middleware CheckRole garantit que chaque utilisateur n'accède qu'aux composants autorisés pour son rôle, avec redirection automatique vers le dashboard en cas de tentative d'accès non autorisée.
+3.3. SÉCURITÉ DE L'APPLICATION
+La sécurité est un pilier central de ZLMS pour protéger les données sensibles des marchands :
+•	Authentification : système sécurisé gérant les sessions utilisateurs avec hachage systématique des mots de passe.
+•	Autorisation (RBAC) : contrôle d'accès basé sur les six rôles techniques du système (admin, accueil, stock_manager, closing_agent, delivery_agent, client). Chaque utilisateur ne peut accéder qu'aux fonctionnalités liées à son profil. Le middleware CheckRole vérifie le rôle de l'utilisateur authentifié à chaque requête ; le statut actif/inactif du compte est quant à lui vérifié au niveau du tableau de bord (scope Active du modèle User), une extension de cette vérification au middleware constituant un axe d'amélioration identifié pour renforcer l'application de la règle de suspension sur l'ensemble des routes.
+•	Protection contre les attaques : utilisation des protections natives de Laravel contre les injections SQL, les failles XSS et les attaques CSRF.
+•	Journalisation (audit) : enregistrement de chaque action critique pour assurer une traçabilité complète des mouvements de stocks et des changements de statuts des commandes.
+3.3.1. Matrice des permissions par rôle
+Le tableau suivant synthétise, à titre indicatif, la matrice de permissions appliquée par le système RBAC, en cohérence avec les cas d'utilisation décrits en Partie 2 :
+Tableau 16: Matrice des permissions par rôle
+Fonctionnalité	Admin	Accueil	Stock Manager	Closing Agent	Delivery Agent	Client
+Gestion des utilisateurs et rôles	Oui	Non	Non	Non	Non	Non
+Gestion des clients	Oui	Non	Non	Lecture	Non	Non (soi-même)
+Gestion des produits / catégories	Oui	Non	Oui	Oui	Non	Lecture
+Gestion des mouvements de stock	Oui	Non	Oui	Oui	Lecture (embarqué)	Lecture
+Traitement / confirmation des commandes	Oui	Non	Non	Oui	Non	Non
+Affectation à un agent de livraison	Oui	Oui	Non	Oui	Non	Non
+Mise à jour du statut de livraison	Oui	Non	Non	Non	Non	Non
+Consultation tableau de bord (données propres)	Global	Répartition + perf. closers	Stock	Commandes affectées	Non	Ses données
+Génération et export de rapports	Oui	Non	Non	Non	Non	Oui (ses données)
+Consultation de la journalisation / audit	Oui	Non	Non	Non	Non	Non
+Gestion des boutiques (Stores)	Oui	Non	Non	Non	Non	Oui (ses boutiques)
+Import des commandes (Shopify / Google Sheets / CSV)	Oui	Non	Non	Non	Non	Oui (ses boutiques)
+Chat communautaire	Oui	Non	Non	Non	Non	Oui
+Paramétrage des commissions (settings)	Oui	Non	Non	Non	Non	Non
+Préparation des commandes (stock-preparation)	Oui	Non	Oui	Oui	Non	Non
+3.4. MISE EN PLACE DE LA BASE DE DONNÉES
+La base de données a été structurée pour refléter le diagramme de classes présenté en section 2.3.8. Nous avons utilisé les migrations Laravel pour générer les tables suivantes dans PostgreSQL :
+
+Tables principales (13) :
+
+1. users : Identifiants et rôles (admin, accueil, stock_manager, closing_agent, delivery_agent, client), avec un lien optionnel client_id, status (active/inactive), phone, timestamps.
+
+2. clients : Informations sur les marchands (name, email, phone, address, status, shopify_shop_url, shopify_access_token). Note : Les informations Shopify au niveau client sont conservées pour rétrocompatibilité, mais la logique d'import s'appuie désormais sur la table stores.
+
+3. stores : Boutiques d'un client (client_id, name, shopify_shop_url, shopify_access_token, google_sheet_url, is_active, created_by). Un client peut posséder plusieurs boutiques, chacune reliée à une source d'import distincte.
+
+4. products : Catalogue de produits (client_id, name, sku, category, price).
+
+5. stocks : Quantités disponibles (product_id, quantity, alert_threshold, location). Relation 1:1 avec products.
+
+6. orders : Commandes (client_id, store_id, shopify_order_id, status [13 valeurs possibles], total, customer_name, customer_phone, customer_address, customer_city, customer_country, assigned_closer_id, assigned_delivery_id, notes).
+
+7. order_items : Lignes de commande (order_id, product_id, quantity, price). Déclenche automatiquement la déduction du stock via le hook booted().
+
+8. deliveries : Livraisons associées aux commandes (order_id, delivery_agent_id, status [5 valeurs possibles], shipping_fee, cod_amount_collected, failed_reason, returned_at, delivered_at). Cycle de statut distinct de celui de la commande.
+
+9. stock_movements : Historique des entrées et sorties de stock (product_id, user_id, type [IN/OUT], quantity, reference_type, reference_id, notes). Permet la traçabilité complète des mouvements.
+
+10. audit_logs : Historique des opérations critiques (user_id, auditable_type, auditable_id, action, old_values, new_values). Implémenté via le trait HasAuditTrail sur les modèles sensibles.
+
+11. settings : Paramètres applicatifs configurables (key, value, type, group, description). Utilisé notamment pour les montants de commission (commission_zelabs: 4000, commission_closer: 1000, commission_delivery: 1500, tous en FCFA).
+
+12. notifications : Alertes adressées aux utilisateurs (user_id, type, title, message, data [JSON], read_at). Gérées par le trait Notifiable de Laravel.
+
+13. community_messages : Messages du chat communautaire (user_id, client_id, message, shared_metrics [JSON array], attachment_path, attachment_name, attachment_type). Limite de 10 Mo par pièce jointe.
+
+Tables pivot (2) :
+
+14. product_store : Association produit/boutique. Permet à un même produit d'être vendu sur plusieurs boutiques du même client (product_id, store_id).
+
+15. client_closing_agent : Affectation client/agent de closing. Permet la répartition des clients entre plusieurs closeurs (client_id, closing_agent_id). Si un closeur n'a aucune ligne dans cette table, il voit toutes les commandes sans restriction.
+
+Tables système Laravel (3) :
+
+16. cache : Stockage du cache applicatif Laravel.
+17. cache_locks : Gestion des verrous de cache distribués.
+18. jobs : File d'attente des tâches asynchrones (queues).
+19. job_batches : Gestion des lots de tâches groupées.
+20. failed_jobs : Historique des tâches ayant échoué.
+21. password_reset_tokens : Jetons de réinitialisation de mot de passe.
+22. sessions : Données de sessions utilisateurs.
+
+Évolution majeure par rapport au cahier des charges initial :
+- La table delivery_stocks (prévue initialement) a été supprimée le 03/08/2026 (migration 2026_08_03_174604) après analyse fonctionnelle : la gestion du stock physique remis au livreur est assurée directement par la relation Order→OrderItem→Product→Stock, rendant cette table redondante.
+- Le champ created_by a été ajouté à stores le 05/08/2026 pour distinguer les boutiques créées par l'admin de celles créées par le client lui-même, avec règles de modification différenciées. 
+ 
+PARTIE 4 : GUIDE D'EXPLOITATION
+Cette partie définit les conditions techniques nécessaires au bon fonctionnement de la plateforme ZLMS et détaille les procédures de déploiement et de maintenance pour garantir la disponibilité du service.
+4.1. CONFIGURATION LOGICIELLE ET MATÉRIELLE
+4.1.1. Configuration matérielle requise
+Le système ZLMS reposant sur une architecture 3-tiers, les besoins se répartissent comme suit :
+Tableau 17: Configuration matérielle requise
+Composant	Configuration minimale
+Serveur d'application et de base de données	Processeur multicœur (min. 2.2 GHz), 8 Go de RAM minimum, stockage SSD de 100 Go.
+Poste client	Tout ordinateur équipé d'un navigateur web moderne avec au moins 4 Go de RAM.
+4.1.2. Configuration logicielle
+Tableau 18: Configuration logicielle
+Côté	Éléments requis
+Serveur	Système d'exploitation Linux (Ubuntu Server recommandé), serveur web Nginx ou Apache, PHP 8.3, Mysql 16+.
+Client	Navigateurs recommandés : Google Chrome, Mozilla Firefox ou Microsoft Edge.
+4.2. DÉPLOIEMENT ET MISE EN SERVICE
+Le déploiement de la solution suit un processus rigoureux pour Laravel :
+•	Configuration de l'environnement : paramétrage du fichier .env avec les clés d'accès à la base de données Mysql et les clés d'API (Shopify).
+•	Installation des dépendances : utilisation de Composer pour les bibliothèques PHP et NPM pour les assets CSS/JS (Tailwind).
+•	Migrations : exécution des scripts de création des tables pour structurer la base de données en production (php artisan migrate).
+•	Optimisation : mise en cache des configurations et des routes pour améliorer les performances de réponse du serveur (php artisan config:cache, route:cache).
+4.3. MAINTENANCE ET SUIVI
+•	Maintenance préventive : mise en place de sauvegardes automatiques hebdomadaires de la base de données Mysql pour prévenir toute perte de données.
+•	Gestion des erreurs : consultation régulière des journaux de bord (logs) de Laravel pour identifier et corriger les exceptions de type 404 (ressource non trouvée) ou 500 (erreur serveur).
+•	Supervision applicative : suivi des tâches planifiées (scheduler Laravel) responsables de la synchronisation périodique des commandes Shopify, avec alerte en cas d'échec répété.
+ 
+PARTIE 5 : GUIDE D'UTILISATION
+Le guide d'utilisation a pour but de faciliter la prise en main de la plateforme ZLMS par les différents profils d'utilisateurs.
+5.1. DESCRIPTION TEXTUELLE DU LOGICIEL
+ZLMS est une plateforme web intégrée dédiée à la gestion logistique. Elle permet aux marchands de suivre leurs stocks en temps réel et aux agents de Zelabs de traiter les commandes depuis leur importation jusqu'à la livraison finale, garantissant ainsi une traçabilité totale.
+5.2. PLAN DE NAVIGATION (pas un tableau)
+L'accès aux fonctionnalités est segmenté par rôle après authentification :
+Rôle	Parcours de navigation
+Administrateur	Gestion des utilisateurs → Gestion des clients → Boutiques → Import → Supervision globale → Journal d'audit → Paramétrage des commissions → Rapports.
+Agent de closing	Liste des nouvelles commandes → Traitement / appel client → Confirmation → Affectation livreur → Closing des livraisons.
+Agent de livraison	Liste des colis assignés → Mise à jour du statut (En cours / Livré) → Validation finale.
+Client Marchand	Tableau de bord → Boutiques → Import des commandes → État des stocks → Suivi des commandes en cours.
+Accueil	Tableau de bord (nouveaux clients du mois) → Répartition des commandes préparées vers les agents de livraison → Consultation des performances des closers.
+Stock Manager	Préparation des commandes → Gestion des produits → Consultation des stocks.
+5.3. PRÉSENTATION DES INTERFACES
+(Dans le document final déposé pour la soutenance, les captures d'écran réelles de l'application ZLMS viendront illustrer chacune des interfaces suivantes.)
+•	Page de connexion : interface sécurisée demandant l'email et le mot de passe.
+•	Tableau de bord (dashboard) : vue graphique présentant les statistiques clés (nombre de commandes livrées, taux de succès, stock restant).
+•	Interface de gestion des stocks : formulaire permettant d'ajouter des produits ou d'enregistrer des entrées/sorties de marchandises.
+•	Interface de traitement des commandes : liste filtrable des commandes avec actions rapides de confirmation, de refus et d'affectation.
+•	Interface de suivi des livraisons : liste des colis assignés avec mise à jour du statut en un clic.
+•	Interface de gestion des boutiques : liste des boutiques d'un client, formulaire de création/édition avec renseignement de la source d'import et bascule d'activation.
+•	Chat communautaire : fil de discussion par client, avec zone de dépôt de pièce jointe et partage d'indicateurs.
+•	Paramétrage des commissions : formulaire d'édition des montants Zelabs, closing et livraison, réservé à l'administrateur.
+•	Préparation des commandes : liste des commandes confirmées à préparer, avec confirmation de constitution du colis.
+•	Accueil / affectation des livraisons : liste des commandes préparées à répartir entre agents de livraison, avec consultation des performances des closers.
+•	Closing des livraisons : suivi rapproché, par l'agent de closing, des livraisons issues de ses commandes.
+•	Journal d'audit : historique consultable et filtrable des actions critiques, avec anciennes et nouvelles valeurs.
+•	Gestion des utilisateurs : liste des comptes, création, attribution de rôle et suspension.
+•	Rapports : sélection de la périodicité et des filtres, aperçu et export PDF / Excel / CSV.
+5.4. PRÉSENTATION DES ÉTATS(capture)
+Le système gère deux cycles de statuts distincts, l'un au niveau de la commande, l'autre au niveau de la livraison qui lui est associée (voir section 2.3.8.1).
+a) Statuts de la commande (Order)
+Une commande traverse jusqu'à treize statuts possibles au cours de son cycle de vie :
+Statut	Signification
+Nouvelle	Commande fraîchement importée depuis Shopify, Google Sheets ou un fichier CSV.
+En attente	Commande en file d'attente de traitement par un agent de closing.
+En cours de closing	Commande en cours de traitement (appel client, vérification).
+Confirmée	Commande validée par l'agent de closing, prête à être préparée.
+Refusée	Commande rejetée par l'agent de closing ou par le client.
+Préparée	Commande physiquement constituée, prête à l'expédition.
+Expédiée	Commande remise à l'agent de livraison.
+En livraison	Commande en cours d'acheminement vers le client final.
+Livrée	Commande remise avec succès au client final.
+Retournée	Commande retournée après échec ou refus à la livraison.
+Annulée	Commande annulée avant expédition.
+Échec de livraison	Tentative de livraison infructueuse.
+Détournée	Commande détournée de son circuit normal (anomalie signalée).
+b) Statuts de la livraison (Delivery)
+Une fois la commande expédiée, la livraison associée suit un cycle de statut distinct et plus resserré :
+Statut	Signification
+En attente	Livraison créée, en attente de prise en charge par l'agent de livraison.
+En cours	Livraison en cours d'acheminement.
+Livrée	Livraison effectuée avec succès, montant encaissé le cas échéant.
+Retournée	Colis retourné après échec ou refus.
+Échouée	Tentative de livraison infructueuse, motif d'échec enregistré.
+Cette distinction entre statut de commande et statut de livraison reflète le fait qu'une même commande peut faire l'objet de plusieurs tentatives de livraison avant confirmation finale.
+
+
+ 
+CONCLUSION GÉNÉRALE
+Le présent mémoire est le fruit d'un stage de fin de formation d'une durée de trois (03) mois effectué au sein de l'entreprise YULCOM Technologies. Ce stage nous a permis de mettre en pratique les connaissances théoriques acquises à l'IAI-TOGO tout en nous confrontant aux réalités et aux exigences du monde professionnel.
+Le projet qui nous a été confié consistait en la « Conception et mise en place d'une plateforme web de gestion des stocks, commandes et livraisons (ZLMS) » pour le compte de l'entreprise Zelabs. L'objectif principal était de pallier les insuffisances d'une gestion manuelle dispersée entre Shopify, Google Sheets et WhatsApp, en proposant une solution numérique centralisée, automatisée et sécurisée.
+Pour mener à bien ce travail, nous avons adopté une démarche rigoureuse s'appuyant sur le langage de modélisation UML et le processus 2TUP. Cette méthodologie nous a permis de séparer les besoins fonctionnels des contraintes techniques, garantissant ainsi une architecture logicielle stable et évolutive. Elle nous a également conduits à clarifier, au fil de l'analyse, l'articulation entre les quatre acteurs opérationnels du modèle des cas d'utilisation et les six rôles techniques du modèle de données - une réconciliation qui illustre la nécessité de faire dialoguer en permanence la vision métier et la vision technique d'un même système.
+Sur le plan technique, l'utilisation du framework Laravel 13 couplé à une base de données Mysql a permis de produire une application robuste, capable de gérer en temps réel le cycle de vie complet des commandes, de l'importation à la livraison finale.
+Au terme de ce projet, nous pouvons affirmer que les objectifs fixés au départ ont été atteints. Zelabs dispose désormais d'un outil performant pour piloter ses flux logistiques, tandis que ses clients marchands bénéficient d'une visibilité transparente sur l'état de leurs stocks et de leurs ventes.
+Toutefois, cette première version du système ZLMS constitue une base qui pourra être enrichie. En guise de perspectives, nous envisageons :
+•	L'intégration de modules d'Intelligence Artificielle pour la prédiction des délais de livraison et l'optimisation des tournées.
+•	Le développement d'une application mobile native dédiée aux agents de livraison pour faciliter le suivi GPS en temps réel.
+•	L'extension des rapports statistiques pour inclure des analyses prédictives sur les tendances de consommation par pays.
+•	La séparation effective, si le volume d'activité le justifie, du rôle stock_manager en un poste dédié au sein des équipes Zelabs, rendue possible sans coût de migration grâce au choix de conception retenu (voir section 2.3.3).
+•	L'évolution du calcul des commissions vers un déclenchement événementiel, au moment précis de chaque livraison réussie, plutôt que le calcul agrégé actuellement effectué au niveau du tableau de bord.
+•	Le renforcement du contrôle du statut actif/inactif d'un compte directement au niveau du middleware d'autorisation, afin de garantir la suspension immédiate de l'accès sur l'ensemble des routes de l'application.
+D'un point de vue personnel, cette expérience a été un véritable tremplin pour notre développement professionnel. Elle nous a permis de renforcer nos compétences techniques en développement backend et de comprendre l'importance d'une analyse rigoureuse dans la réussite d'un projet informatique d'envergure.
+ 
+BIBLIOGRAPHIE INDICATIVE
+Documents internes du projet
+•	ATIDIGA Afi Mossesse Laetitia, Cahier des charges - Projet ZLMS, YULCOM Technologies / Zelabs, 2026.
+•	ATIDIGA Afi Mossesse Laetitia, Cahier d'analyse - ZLMS, YULCOM Technologies / Zelabs, 2026.
+Notes de cours
+•	Cours d'UML et de Génie Logiciel, IAI-TOGO, 2024-2025.
+•	Cours de Bases de Données relationnelles, IAI-TOGO, 2023-2024.
+Ouvrages de référence
+•	ROQUES Pascal, UML 2 par la pratique, Éditions Eyrolles, 4ème édition.
+Mémoires consultés
+•	AGBA Pamela, Mise en place d'une application mobile de cartographie..., IAI-Togo, 2024.
+•	NICOUE-BEGLAH Debby, Conception et mise en place d'une plateforme fournissant une API..., IAI-Togo, 2025. 
+WEBOGRAPHIE INDICATIVE
+Documentation technique
+•	Documentation officielle de Laravel 13, https://laravel.com/docs.
+•	Documentation de Mysql , https://www.Mysql.org/docs.
+Sites web
+•	Draw.io pour la modélisation UML : https://app.diagrams.net.
+•	Tailwind CSS pour le design : https://tailwindcss.com.
+•	Stack Overflow pour la résolution de problèmes techniques.
+ 
+DOCUMENTS ANNEXES
+
+Cette section rassemble les documents complémentaires jugés utiles à la compréhension du projet, sans faire partie du corps principal du mémoire.
+[À COMPLÉTER - indiquer ici les annexes que vous souhaitez inclure : par exemple, extraits du cahier des charges original signé, captures d'écran supplémentaires de l'application, extraits de code ou de migrations Laravel jugés pertinents, exemples de rapports exportés (PDF/Excel/CSV), ou tout autre document justificatif.]
+ 
+TABLE DES MATIÈRES
+DÉDICACE	2
+REMERCIEMENTS	3
+RÉSUMÉ	4
+ABSTRACT	4
+GLOSSAIRE	5
+SOMMAIRE	6
+LISTE DES FIGURES	7
+LISTE DES TABLEAUX	8
+LISTE DES PARTICIPANTS AU PROJET	9
+INTRODUCTION GÉNÉRALE	10
+	11
+PARTIE 1 : CAHIER DES CHARGES	12
+1.1. PRÉSENTATIONS	12
+1.1.1. Brève présentation de l'IAI-TOGO	12
+1.1.2. Présentation du cadre de stage : YULCOM Technologies	12
+1.1.3. Présentation de l'entité bénéficiaire : Zelabs	12
+1.2. THÈME DU STAGE	12
+1.2.1. Présentation du sujet	12
+1.2.2. Problématique	13
+1.2.3. Intérêt du sujet	13
+1.3. ÉTUDE DE L'EXISTANT	14
+1.4. CRITIQUE DE L'EXISTANT	15
+1.5. PROPOSITIONS ET CHOIX DE SOLUTIONS	15
+1.5.1. Évaluations techniques des solutions	15
+1.5.2. Évaluations financières des solutions proposées	16
+1.5.3. Choix de la solution	16
+1.6. PLANNING PRÉVISIONNEL DE RÉALISATION	16
+	17
+PARTIE 2 : ANALYSE ET CONCEPTION	18
+2.1. CHOIX DE LA MÉTHODE D'ANALYSE ET JUSTIFICATION	18
+2.1.1. Langage de modélisation : UML	18
+2.1.2. Processus d'analyse : 2TUP	18
+2.2. CHOIX DE L'OUTIL DE MODÉLISATION ET JUSTIFICATION	18
+2.3. ÉTUDE DÉTAILLÉE DE LA SOLUTION	18
+2.3.1. Étude préliminaire	18
+2.3.2. Identification des acteurs	20
+2.3.3. Réconciliation entre acteurs métier et rôles techniques	21
+2.3.4. Tableau Acteur / Objet	22
+2.3.5. Règles de gestion	23
+2.3.6. CAPTURE DES BESOINS FONCTIONNELS - CAS D'UTILISATION	24
+2.3.7. DESCRIPTION TEXTUELLE DES CAS D'UTILISATION	27
+2.3.8. MODÉLISATION STATIQUE : DIAGRAMME DE CLASSES	35
+2.3.9. Diagramme de séquences	37
+2.3.10. Diagramme d'activité	39
+2.3.11. Diagramme de contexte	40
+2.3.12. Diagramme de déploiement	41
+	42
+PARTIE 3 : RÉALISATION ET MISE EN ŒUVRE	43
+3.1. MATÉRIELS ET LOGICIELS UTILISÉS	43
+3.1.1. Matériels utilisés	43
+3.1.2. Logiciels utilisés	43
+3.1.3. Services applicatifs	43
+3.2. ARCHITECTURES DU SYSTÈME	44
+3.2.1. Architecture matérielle (3-tiers)	44
+3.2.2. Architecture logicielle (MVC)	44
+3.2.3. Composants Livewire principaux	44
+3.3. SÉCURITÉ DE L'APPLICATION	44
+3.3.1. Matrice des permissions par rôle	45
+3.4. MISE EN PLACE DE LA BASE DE DONNÉES	46
+	47
+PARTIE 4 : GUIDE D'EXPLOITATION	48
+4.1. CONFIGURATION LOGICIELLE ET MATÉRIELLE	48
+4.1.1. Configuration matérielle requise	48
+4.1.2. Configuration logicielle	48
+4.2. DÉPLOIEMENT ET MISE EN SERVICE	48
+4.3. MAINTENANCE ET SUIVI	48
+PARTIE 5 : GUIDE D'UTILISATION	50
+5.1. DESCRIPTION TEXTUELLE DU LOGICIEL	50
+5.2. PLAN DE NAVIGATION	50
+5.3. PRÉSENTATION DES INTERFACES	50
+5.4. PRÉSENTATION DES ÉTATS	51
+a) Statuts de la commande (Order)	51
+b) Statuts de la livraison (Delivery)	52
+CONCLUSION GÉNÉRALE	53
+BIBLIOGRAPHIE INDICATIVE	55
+WEBOGRAPHIE INDICATIVE	56
+DOCUMENTS ANNEXES	57
+TABLE DES MATIÈRES	58
+
+

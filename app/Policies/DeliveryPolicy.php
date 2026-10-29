@@ -24,10 +24,6 @@ class DeliveryPolicy
             return true;
         }
 
-        if ($user->isDeliveryAgent()) {
-            return $user->id === $delivery->delivery_agent_id;
-        }
-
         return $user->isClient() && $user->client_id === $delivery->order->client_id;
     }
 
@@ -44,12 +40,8 @@ class DeliveryPolicy
      */
     public function update(User $user, Delivery $delivery): bool
     {
-        if ($user->isAdmin() || $user->isClosingAgent()) {
+        if ($user->isAdmin() || $user->isAccueil() || $user->isClosingAgent()) {
             return true;
-        }
-
-        if ($user->isDeliveryAgent()) {
-            return $user->id === $delivery->delivery_agent_id;
         }
 
         return false;

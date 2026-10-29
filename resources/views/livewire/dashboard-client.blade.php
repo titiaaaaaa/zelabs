@@ -154,7 +154,8 @@
         <div class="p-5 border-b border-slate-200 dark:border-slate-800">
             <h3 class="text-sm font-bold text-slate-900 dark:text-white">Mes dernières commandes</h3>
         </div>
-        <div class="overflow-x-auto">
+        {{-- Desktop Table --}}
+        <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="text-[10px] font-bold text-slate-500 uppercase tracking-widest bg-slate-100/50 dark:bg-slate-900/50">
@@ -182,7 +183,7 @@
                             <td class="px-5 py-3 text-slate-900 dark:text-white font-medium">{{ $order->customer_name }}</td>
                             <td class="px-5 py-3 text-slate-400">{{ $order->customer_city }}</td>
                             <td class="px-5 py-3 text-slate-500">{{ $order->created_at->format('d/m/Y') }}</td>
-                            <td class="px-5 py-3">{{ number_format($order->total, 0, ',', ' ') }}</td>
+                            <td class="px-5 py-3">{{ number_format($order->total, 0, ',', ' ') }} F</td>
                             <td class="px-5 py-3 text-right">
                                 <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold {{ $sc }}">{{ $order->status }}</span>
                             </td>
@@ -192,6 +193,38 @@
                     @endforelse
                 </tbody>
             </table>
+        </div>
+
+        {{-- Mobile Cards --}}
+        <div class="block md:hidden divide-y divide-slate-200 dark:divide-slate-800">
+            @forelse($recentOrders as $order)
+                @php
+                    $sc = match(true) {
+                        $order->status === 'Livrée' => 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+                        in_array($order->status, ['Expédiée','En livraison']) => 'bg-blue-500/10 text-blue-400 border-blue-500/20',
+                        in_array($order->status, ['Refusée','Annulée','Échec de livraison']) => 'bg-red-500/10 text-red-400 border-red-500/20',
+                        in_array($order->status, ['Nouvelle','En attente']) => 'bg-amber-500/10 text-amber-400 border-amber-500/20',
+                        default => 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20',
+                    };
+                @endphp
+                <div class="p-4 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="font-mono text-indigo-400 font-bold text-xs">#{{ str_pad($order->id, 5, '0', STR_PAD_LEFT) }}</span>
+                        <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold {{ $sc }}">{{ $order->status }}</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs">
+                        <div>
+                            <p class="font-bold text-slate-900 dark:text-white">{{ $order->customer_name }}</p>
+                            <p class="text-[10px] text-slate-400">{{ $order->customer_city }} · {{ $order->created_at->format('d/m/Y') }}</p>
+                        </div>
+                        <span class="font-bold text-slate-900 dark:text-white">{{ number_format($order->total, 0, ',', ' ') }} F</span>
+                    </div>
+                </div>
+            @empty
+                <div class="p-6 text-center text-slate-500 text-xs">
+                    Aucune commande récente
+                </div>
+            @endforelse
         </div>
     </div>
 

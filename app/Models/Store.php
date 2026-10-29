@@ -19,15 +19,50 @@ class Store extends Model
         'shopify_access_token',
         'google_sheet_url',
         'is_active',
+        'created_by',
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
+        'shopify_access_token' => 'encrypted',
     ];
 
     public function client(): BelongsTo
     {
         return $this->belongsTo(Client::class);
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by')->withDefault([
+            'name' => 'Admin',
+        ]);
+    }
+
+    /**
+     * Vérifie si la boutique a été créée par un client
+     */
+    public function isCreatedByClient(): bool
+    {
+        return $this->created_by === null;
+    }
+
+    /**
+     * Vérifie si l'utilisateur peut modifier cette boutique
+     */
+    public function canBeEditedBy(User $user): bool
+    {
+        // Un administrateur peut tout modifier
+        if ($user->isAdmin()) {
+            return true;
+        }
+
+        // Un client peut modifier les boutiques qui lui appartiennent
+        if ($user->isClient()) {
+            return (int) $this->client_id === (int) $user->client_id;
+        }
+
+        return false;
     }
 
     public function products(): BelongsToMany

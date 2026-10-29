@@ -27,77 +27,8 @@
         @endforeach
     </div>
 
-    {{-- Vue Livreur : Mes commandes à livrer --}}
-    @if($isDeliveryAgent)
-        @if($assignedOrders && $assignedOrders->count())
-            <div class="glass-card rounded-2xl overflow-hidden border border-indigo-500/10 bg-white dark:bg-midnight-950">
-                <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center gap-3">
-                    <span class="w-2 h-2 bg-indigo-400 rounded-full animate-pulse"></span>
-                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">Mes commandes à livrer ({{ $assignedOrders->count() }})</h3>
-                    <span class="text-xs text-slate-500">Récupérez-les en entreprise</span>
-                </div>
-                <div class="divide-y divide-slate-200 dark:divide-slate-800">
-                    @foreach($assignedOrders as $order)
-                        @php
-                            $statusColors = match(true) {
-                                in_array($order->status, ['Livrée']) => 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
-                                in_array($order->status, ['Expédiée','En livraison']) => 'bg-blue-500/10 text-blue-400 border-blue-500/20',
-                                in_array($order->status, ['Refusée','Annulée','Échec de livraison']) => 'bg-red-500/10 text-red-400 border-red-500/20',
-                                default => 'bg-amber-500/10 text-amber-400 border-amber-500/20',
-                            };
-                        @endphp
-                        <div class="p-4 md:p-5 space-y-3">
-                            {{-- Header commande --}}
-                            <div class="flex items-start justify-between gap-3">
-                                <div>
-                                    <p class="font-mono text-indigo-500 dark:text-indigo-400 font-bold text-xs">#{{ str_pad($order->id, 5, '0', STR_PAD_LEFT) }}</p>
-                                    <p class="font-semibold text-slate-900 dark:text-white text-sm mt-0.5">{{ $order->customer_name }}</p>
-                                    <p class="text-xs text-slate-500 dark:text-slate-400">📞 {{ $order->customer_phone }}</p>
-                                    <p class="text-xs text-slate-500 dark:text-slate-400">📍 {{ $order->customer_city }}, {{ $order->customer_country }}</p>
-                                    @if($order->customer_address)
-                                        <p class="text-xs text-slate-500 dark:text-slate-500 mt-0.5">{{ $order->customer_address }}</p>
-                                    @endif
-                                </div>
-                                <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold shrink-0 {{ $statusColors }}">
-                                    {{ $order->status }}
-                                </span>
-                            </div>
-
-                            {{-- Articles --}}
-                            @if($order->items->count())
-                                <div class="bg-slate-50 dark:bg-slate-900/50 rounded-xl p-3 space-y-1.5 border border-slate-100 dark:border-slate-800">
-                                    @foreach($order->items as $item)
-                                        <div class="flex items-center justify-between text-xs">
-                                            <span class="text-slate-700 dark:text-slate-300">{{ $item->product?->name ?? '—' }}</span>
-                                            <span class="text-slate-500 dark:text-slate-400 font-medium">× {{ $item->quantity }}</span>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            @endif
-
-                            {{-- Actions --}}
-                            @if($order->delivery)
-                                <div class="flex gap-2 flex-wrap">
-                                    <button wire:click="openDetail({{ $order->delivery->id }})"
-                                        class="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium rounded-lg transition-all">
-                                        <i class="ti ti-edit text-xs"></i> Modifier le statut
-                                    </button>
-                                </div>
-                            @endif
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-        @else
-            <div class="glass-card rounded-2xl p-10 text-center border border-slate-200 dark:border-slate-800 bg-white dark:bg-midnight-950">
-                <i class="ti ti-truck text-4xl text-slate-400 dark:text-slate-600 block mb-2"></i>
-                <p class="text-slate-500 text-sm">Aucune commande assignée pour le moment</p>
-            </div>
-        @endif
-    @endif
-
-    {{-- Commandes en attente d'affectation (admin/closingAgent uniquement) --}}
-    @if(!$isDeliveryAgent && $pendingAssignment && $pendingAssignment->count())
+    {{-- Commandes en attente d'affectation (admin/closingAgent/accueil) --}}
+    @if($pendingAssignment && $pendingAssignment->count())
         <div class="glass-card rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-midnight-950">
             <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center gap-3">
                 <span class="w-2 h-2 bg-amber-400 rounded-full animate-pulse"></span>
@@ -129,10 +60,14 @@
                                     </span>
                                 </td>
                                 <td class="px-5 py-3 text-right">
-                                    <button wire:click="openAssignModal({{ $order->id }})"
-                                        class="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium rounded-lg transition-all ml-auto">
-                                        <i class="ti ti-truck text-xs"></i> Affecter
-                                    </button>
+                                    @if(auth()->user()->isAdmin() || auth()->user()->isAccueil())
+                                        <button wire:click="openAssignModal({{ $order->id }})"
+                                            class="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium rounded-lg transition-all ml-auto">
+                                            <i class="ti ti-truck text-xs"></i> Affecter
+                                        </button>
+                                    @else
+                                        <span class="text-xs text-slate-400 italic">Réservé à l'accueil</span>
+                                    @endif
                                 </td>
                             </tr>
                         @endforeach
@@ -144,13 +79,22 @@
 
 
     {{-- Tableau livraisons --}}
-    <div class="glass-card rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-midnight-950">
-        <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col md:flex-row items-stretch md:items-center gap-3">
-            @if($isDeliveryAgent)
-                <h3 class="text-sm font-bold text-slate-900 dark:text-white">Historique de mes livraisons</h3>
-            @else
+    <div x-data="{ showMobileFilters: false }" class="glass-card rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-midnight-950">
+        <div class="p-4 md:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col md:flex-row items-stretch md:items-center gap-3">
+            <div class="flex items-center justify-between">
                 <h3 class="text-sm font-bold text-slate-900 dark:text-white">Toutes les Livraisons</h3>
-            @endif
+                {{-- Bouton Filtres Mobile (< md) --}}
+                <button @click="showMobileFilters = true" type="button"
+                    class="md:hidden py-1.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5 relative">
+                    <i class="ti ti-adjustments-horizontal text-sm text-indigo-500"></i>
+                    <span>Filtres</span>
+                    @if($statusFilter || $agentFilter)
+                        <span class="w-2 h-2 bg-indigo-500 rounded-full animate-ping"></span>
+                        <span class="w-2 h-2 bg-indigo-500 rounded-full absolute top-1 right-1"></span>
+                    @endif
+                </button>
+            </div>
+
             <div class="flex flex-col sm:flex-row items-stretch gap-2 sm:ml-auto w-full md:w-auto">
                 <div class="relative w-full md:w-72">
                     <i class="ti ti-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm"></i>
@@ -158,14 +102,16 @@
                         placeholder="Nom ou téléphone..."
                         class="w-full pl-9 pr-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500 transition-all">
                 </div>
-                <select wire:model.live="statusFilter"
-                    class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 text-sm rounded-lg px-3 py-2 focus:ring-1 focus:ring-indigo-500 focus:outline-none">
-                    <option value="">Tous les statuts</option>
-                    @foreach($statuses as $s)
-                        <option value="{{ $s }}">{{ $s }}</option>
-                    @endforeach
-                </select>
-                @if(!$isDeliveryAgent)
+
+                {{-- Filtres Desktop (≥ md) --}}
+                <div class="hidden md:flex items-center gap-2">
+                    <select wire:model.live="statusFilter"
+                        class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 text-sm rounded-lg px-3 py-2 focus:ring-1 focus:ring-indigo-500 focus:outline-none">
+                        <option value="">Tous les statuts</option>
+                        @foreach($statuses as $s)
+                            <option value="{{ $s }}">{{ $s }}</option>
+                        @endforeach
+                    </select>
                     <select wire:model.live="agentFilter"
                         class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 text-sm rounded-lg px-3 py-2 focus:ring-1 focus:ring-indigo-500 focus:outline-none">
                         <option value="">Tous les livreurs</option>
@@ -173,7 +119,72 @@
                             <option value="{{ $agent->id }}">{{ $agent->name }}</option>
                         @endforeach
                     </select>
-                @endif
+                </div>
+            </div>
+        </div>
+
+        {{-- Tiroir Coulissant Mobile (Bottom Sheet Modal) --}}
+        <div x-show="showMobileFilters"
+             x-transition:enter="transition ease-out duration-300"
+             x-transition:enter-start="opacity-0 translate-y-full"
+             x-transition:enter-end="opacity-100 translate-y-0"
+             x-transition:leave="transition ease-in duration-200"
+             x-transition:leave-start="opacity-100 translate-y-0"
+             x-transition:leave-end="opacity-0 translate-y-full"
+             class="fixed inset-x-0 bottom-0 z-[200] md:hidden"
+             style="display: none;">
+            
+            {{-- Backdrop --}}
+            <div @click="showMobileFilters = false" class="fixed inset-0 bg-black/70 backdrop-blur-sm -z-10"></div>
+
+            {{-- Panneau Coulissant --}}
+            <div class="bg-white dark:bg-midnight-950 rounded-t-3xl p-6 pb-28 border-t border-slate-200 dark:border-slate-800 shadow-2xl space-y-5 max-h-[85vh] overflow-y-auto">
+                <div class="w-12 h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto mb-2"></div>
+
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        <i class="ti ti-adjustments-horizontal text-indigo-500"></i>
+                        Filtres des Livraisons
+                    </h3>
+                    <button @click="showMobileFilters = false" class="p-1.5 rounded-lg text-slate-400 hover:text-white">
+                        <i class="ti ti-x text-xl"></i>
+                    </button>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 block">Statut de la livraison</label>
+                        <select wire:model.live="statusFilter"
+                            class="w-full bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-semibold rounded-xl p-3 focus:ring-2 focus:ring-indigo-500">
+                            <option value="">Tous les statuts</option>
+                            @foreach($statuses as $s)
+                                <option value="{{ $s }}">{{ $s }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 block">Livreur assigné</label>
+                        <select wire:model.live="agentFilter"
+                            class="w-full bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-semibold rounded-xl p-3 focus:ring-2 focus:ring-indigo-500">
+                            <option value="">Tous les livreurs</option>
+                            @foreach($agents as $agent)
+                                <option value="{{ $agent->id }}">{{ $agent->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+                    <button wire:click="$set('statusFilter', ''); $set('agentFilter', '')" @click="showMobileFilters = false"
+                        class="py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold text-center">
+                        Réinitialiser
+                    </button>
+                    <button @click="showMobileFilters = false"
+                        class="py-3 rounded-xl bg-indigo-600 text-white text-xs font-bold text-center shadow-lg shadow-indigo-600/30">
+                        Appliquer
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -183,11 +194,8 @@
                     <tr class="text-[10px] font-bold text-slate-500 uppercase tracking-widest bg-slate-50 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-800">
                         <th class="px-5 py-3">Commande</th>
                         <th class="px-5 py-3">Destinataire</th>
-                        @if(!$isDeliveryAgent)
-                            <th class="px-5 py-3">Livreur</th>
-                        @endif
+                        <th class="px-5 py-3">Livreur</th>
                         <th class="px-5 py-3">Frais envoi</th>
-                        <th class="px-5 py-3">COD Collecté</th>
                         <th class="px-5 py-3">Statut</th>
                         <th class="px-5 py-3 text-right">Actions</th>
                     </tr>
@@ -203,9 +211,8 @@
                                 <p class="font-medium text-slate-900 dark:text-white">{{ $delivery->order->customer_name }}</p>
                                 <p class="text-slate-500 text-[10px]">{{ $delivery->order->customer_city }}</p>
                             </td>
-                            @if(!$isDeliveryAgent)
-                                <td class="px-5 py-3">
-                                    @if($delivery->agent && $delivery->agent->name !== 'Agent non assigné')
+                            <td class="px-5 py-3">
+                                @if($delivery->agent && $delivery->agent->name !== 'Agent non assigné')
                                         <div class="flex items-center gap-2">
                                             <div class="w-6 h-6 rounded-md bg-emerald-500/20 flex items-center justify-center text-emerald-400 font-bold text-[10px]">
                                                 {{ strtoupper(substr($delivery->agent->name, 0, 1)) }}
@@ -216,15 +223,7 @@
                                         <span class="text-slate-500 italic">Non assigné</span>
                                     @endif
                                 </td>
-                            @endif
                             <td class="px-5 py-3 text-slate-700 dark:text-slate-300">{{ number_format($delivery->shipping_fee, 0, ',', ' ') }}</td>
-                            <td class="px-5 py-3">
-                                @if($delivery->cod_amount_collected > 0)
-                                    <span class="text-emerald-500 dark:text-emerald-400 font-medium">{{ number_format($delivery->cod_amount_collected, 0, ',', ' ') }}</span>
-                                @else
-                                    <span class="text-slate-500">—</span>
-                                @endif
-                            </td>
                             <td class="px-5 py-3">
                                 <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold {{ $this->getStatusColor($delivery->status) }}">
                                     {{ $delivery->status }}
@@ -239,7 +238,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="px-5 py-12 text-center text-slate-500">
+                            <td colspan="6" class="px-5 py-12 text-center text-slate-500">
                                 <i class="ti ti-truck text-4xl block mb-2 opacity-20"></i>
                                 Aucune livraison trouvée
                             </td>
@@ -266,9 +265,9 @@
 
     {{-- Modal Affectation --}}
     @if($showAssignModal && $selectedOrder)
-        <div class="fixed inset-0 z-[100] flex items-center justify-center p-4">
+        <div class="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4">
             <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" wire:click="$set('showAssignModal', false)"></div>
-            <div class="relative w-full max-w-md glass-card rounded-2xl p-6 shadow-2xl z-10 bg-white dark:bg-midnight-950 border border-slate-200 dark:border-slate-800">
+            <div class="relative w-full max-w-md glass-card rounded-2xl p-4 sm:p-6 shadow-2xl z-10 bg-white dark:bg-midnight-950 border border-slate-200 dark:border-slate-800 my-auto">
                 <div class="flex items-center justify-between mb-5 border-b border-slate-200 dark:border-slate-800 pb-3">
                     <h2 class="text-lg font-bold text-slate-900 dark:text-white">Affecter un livreur</h2>
                     <button wire:click="$set('showAssignModal', false)" class="p-2 text-slate-400 hover:text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg">
@@ -318,9 +317,9 @@
 
     {{-- Modal Détail / Mise à jour --}}
     @if($showDetailModal && $selectedDelivery)
-        <div class="fixed inset-0 z-[100] flex items-center justify-center p-4">
+        <div class="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4">
             <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" wire:click="$set('showDetailModal', false)"></div>
-            <div class="relative w-full max-w-lg glass-card rounded-2xl p-6 shadow-2xl z-10 bg-white dark:bg-midnight-950 border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
+            <div class="relative w-full max-w-lg glass-card rounded-2xl p-4 sm:p-6 shadow-2xl z-10 bg-white dark:bg-midnight-950 border border-slate-200 dark:border-slate-800 max-h-[85vh] sm:max-h-[90vh] overflow-y-auto my-auto">
                 <div class="flex items-center justify-between mb-5 border-b border-slate-200 dark:border-slate-800 pb-3">
                     <h2 class="text-lg font-bold text-slate-900 dark:text-white">Mise à jour livraison</h2>
                     <button wire:click="$set('showDetailModal', false)" class="p-2 text-slate-400 hover:text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg">
@@ -328,7 +327,7 @@
                     </button>
                 </div>
 
-                <div class="grid grid-cols-2 gap-3 mb-5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
                     <div class="bg-slate-50 dark:bg-slate-900/50 rounded-xl p-4 border border-slate-200 dark:border-slate-800">
                         <p class="text-[10px] text-slate-500 uppercase font-bold mb-1">Commande</p>
                         <p class="font-mono text-indigo-500 dark:text-indigo-400 font-bold">#{{ str_pad($selectedDelivery->order->id, 5, '0', STR_PAD_LEFT) }}</p>

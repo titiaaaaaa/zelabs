@@ -24,10 +24,6 @@ class OrderPolicy
             return true;
         }
 
-        if ($user->isDeliveryAgent()) {
-            return $user->id === $order->assigned_delivery_id;
-        }
-
         return $user->isClient() && $user->client_id === $order->client_id;
     }
 

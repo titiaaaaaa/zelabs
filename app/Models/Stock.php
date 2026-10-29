@@ -66,14 +66,8 @@ class Stock extends Model
      */
     public function removeQuantity(int $amount): self
     {
-        if ($this->quantity < $amount) {
-            throw new \LogicException(
-                "Stock insuffisant pour le produit #{$this->product_id}. "
-                . "Disponible : {$this->quantity}, Demandé : {$amount}"
-            );
-        }
-
-        $this->decrement('quantity', $amount);
+        $newQuantity = max(0, $this->quantity - $amount);
+        $this->update(['quantity' => $newQuantity]);
         return $this;
     }
 

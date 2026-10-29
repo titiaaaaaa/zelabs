@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rapport ZLMS — {{ $from->format('d/m/Y') }} au {{ $to->format('d/m/Y') }}</title>
+    <title>Rapport ZLMS - {{ $from->format('d/m/Y') }} au {{ $to->format('d/m/Y') }}</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; color: #1e293b; background: white; }
@@ -71,7 +71,7 @@
         <div class="logo">
             <div class="logo-icon">Z</div>
             <div>
-                <div class="title">ZLMS — Rapport d'activité</div>
+                <div class="title">ZLMS - Rapport d'activité</div>
                 <div class="subtitle">Zelabs Logistics Management System</div>
             </div>
         </div>
@@ -158,7 +158,7 @@
                     @endphp
                     <tr>
                         <td><strong>#{{ str_pad($order->id, 5, '0', STR_PAD_LEFT) }}</strong></td>
-                        <td>{{ $order->client?->name ?? '—' }}</td>
+                        <td>{{ $order->client?->name ?? '-' }}</td>
                         <td>{{ $order->customer_name }}</td>
                         <td>{{ $order->customer_phone }}</td>
                         <td>{{ $order->customer_city }}</td>
@@ -176,7 +176,7 @@
     </div>
 
     <div class="footer">
-        <span>ZLMS — Zelabs Logistics Management System</span>
+        <span>ZLMS - Zelabs Logistics Management System</span>
         <span>{{ $orders->count() }} commande(s) · Rapport du {{ $from->format('d/m/Y') }} au {{ $to->format('d/m/Y') }}</span>
         <span>Page 1</span>
     </div>

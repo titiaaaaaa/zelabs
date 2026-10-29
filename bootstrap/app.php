@@ -14,10 +14,17 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [
             \App\Http\Middleware\SecurityHeaders::class,
+            \App\Http\Middleware\CheckClientAssociation::class,
+        ]);
+
+        $middleware->validateCsrfTokens(except: [
+            'api/webhooks/shopify/*',
+            'webhooks/shopify/*',
         ]);
 
         $middleware->alias([
             'role' => \App\Http\Middleware\CheckRole::class,
+            'check.client.association' => \App\Http\Middleware\CheckClientAssociation::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

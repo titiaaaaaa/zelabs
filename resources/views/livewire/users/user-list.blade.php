@@ -64,7 +64,8 @@
             </button>
         </div>
 
-        <div class="overflow-x-auto">
+        {{-- Desktop Table View --}}
+        <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="text-[10px] font-bold text-slate-500 uppercase tracking-widest bg-slate-100/50 dark:bg-slate-900/50">
@@ -99,8 +100,8 @@
                                     {{ $this->getRoleLabel($user->role) }}
                                 </span>
                             </td>
-                            <td class="px-5 py-3 text-slate-400">{{ $user->client?->name ?? '—' }}</td>
-                            <td class="px-5 py-3 text-slate-400">{{ $user->phone ?? '—' }}</td>
+                            <td class="px-5 py-3 text-slate-400">{{ $user->client?->name ?? '-' }}</td>
+                            <td class="px-5 py-3 text-slate-400">{{ $user->phone ?? '-' }}</td>
                             <td class="px-5 py-3">
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $user->status === 'active' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-red-500/10 text-red-400' }}">
                                     {{ $user->status === 'active' ? 'Actif' : 'Inactif' }}
@@ -139,6 +140,75 @@
             </table>
         </div>
 
+        {{-- Mobile Cards View --}}
+        <div class="block md:hidden divide-y divide-slate-200 dark:divide-slate-800">
+            @forelse($users as $user)
+                <div class="p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-600 flex items-center justify-center text-white font-bold text-sm shrink-0 shadow-sm">
+                                {{ strtoupper(substr($user->name, 0, 1)) }}
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-900 dark:text-white text-sm flex items-center gap-1">
+                                    {{ $user->name }}
+                                    @if($user->id === auth()->id())
+                                        <span class="text-[9px] text-indigo-400">(vous)</span>
+                                    @endif
+                                </h4>
+                                <p class="text-xs text-slate-400">{{ $user->email }}</p>
+                            </div>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $user->status === 'active' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-red-500/10 text-red-400 border border-red-500/20' }}">
+                            {{ $user->status === 'active' ? 'Actif' : 'Inactif' }}
+                        </span>
+                    </div>
+
+                    <div class="flex items-center justify-between text-xs pt-1">
+                        <span class="px-2 py-0.5 rounded-full border font-semibold {{ $this->getRoleColor($user->role) }}">
+                            {{ $this->getRoleLabel($user->role) }}
+                        </span>
+                        @if($user->phone)
+                            <a href="tel:{{ $user->phone }}" class="text-slate-400 hover:text-indigo-400 flex items-center gap-1">
+                                <i class="ti ti-phone text-indigo-400"></i> {{ $user->phone }}
+                            </a>
+                        @endif
+                    </div>
+
+                    @if($user->client)
+                        <div class="text-xs text-slate-400 flex items-center gap-1 bg-slate-100 dark:bg-slate-900/60 p-2 rounded-lg">
+                            <i class="ti ti-building text-slate-500"></i>
+                            <span>Client : <strong class="text-slate-300">{{ $user->client->name }}</strong></span>
+                        </div>
+                    @endif
+
+                    <div class="flex items-center justify-end gap-2 pt-1 border-t border-slate-100 dark:border-slate-800/60">
+                        <button wire:click="editUser({{ $user->id }})"
+                            class="flex-1 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-medium flex items-center justify-center gap-1">
+                            <i class="ti ti-pencil"></i> Modifier
+                        </button>
+                        <button wire:click="toggleStatus({{ $user->id }})"
+                            class="py-2 px-3 bg-amber-500/10 text-amber-400 rounded-xl text-xs font-medium flex items-center justify-center gap-1">
+                            <i class="ti ti-{{ $user->status === 'active' ? 'toggle-right' : 'toggle-left' }}"></i>
+                            {{ $user->status === 'active' ? 'Désactiver' : 'Activer' }}
+                        </button>
+                        @if($user->id !== auth()->id())
+                            <button wire:click="deleteUser({{ $user->id }})"
+                                wire:confirm="Supprimer cet utilisateur ?"
+                                class="py-2 px-3 bg-red-500/10 text-red-400 rounded-xl text-xs font-medium flex items-center justify-center gap-1">
+                                <i class="ti ti-trash"></i>
+                            </button>
+                        @endif
+                    </div>
+                </div>
+            @empty
+                <div class="p-8 text-center text-slate-500">
+                    <i class="ti ti-users text-4xl block mb-2 opacity-20"></i>
+                    Aucun utilisateur trouvé
+                </div>
+            @endforelse
+        </div>
+
         @if($users->hasPages())
             <div class="px-5 py-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
                 <span>{{ $users->firstItem() }}–{{ $users->lastItem() }} sur {{ $users->total() }}</span>
@@ -156,10 +226,10 @@
 
     {{-- Modal --}}
     @if($showModal)
-        <div class="fixed inset-0 z-[100] flex items-center justify-center p-4">
+        <div class="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4">
             <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" wire:click="$set('showModal', false)"></div>
-            <div class="relative w-full max-w-lg glass-card rounded-2xl p-6 shadow-2xl z-10 max-h-[90vh] overflow-y-auto">
-                <div class="flex items-center justify-between mb-6">
+            <div class="relative w-full max-w-lg glass-card rounded-2xl p-4 sm:p-6 shadow-2xl z-10 max-h-[85vh] sm:max-h-[90vh] overflow-y-auto my-auto">
+                <div class="flex items-center justify-between mb-5">
                     <h2 class="text-lg font-bold text-slate-900 dark:text-white">{{ $selectedUserId ? 'Modifier' : 'Nouvel utilisateur' }}</h2>
                     <button wire:click="$set('showModal', false)" class="p-2 text-slate-400 hover:text-slate-900 dark:text-white hover:bg-slate-300 dark:hover:bg-slate-700 rounded-lg transition-all">
                         <i class="ti ti-x"></i>
@@ -167,17 +237,17 @@
                 </div>
 
                 <div class="space-y-4">
-                    <div class="grid grid-cols-2 gap-4">
-                        <div class="col-span-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                        <div class="col-span-1 sm:col-span-2">
                             <label class="text-xs font-medium text-slate-400 mb-1.5 block">Nom complet *</label>
                             <input wire:model="form.name" type="text"
-                                class="w-full bg-white dark:bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm rounded-lg px-3 py-2.5 focus:ring-1 focus:ring-indigo-500 focus:outline-none">
+                                class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm rounded-lg px-3 py-2.5 focus:ring-1 focus:ring-indigo-500 focus:outline-none">
                             @error('form.name') <p class="text-red-400 text-xs mt-1">{{ $message }}</p> @enderror
                         </div>
                         <div>
                             <label class="text-xs font-medium text-slate-400 mb-1.5 block">Email *</label>
                             <input wire:model="form.email" type="email"
-                                class="w-full bg-white dark:bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm rounded-lg px-3 py-2.5 focus:ring-1 focus:ring-indigo-500 focus:outline-none">
+                                class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm rounded-lg px-3 py-2.5 focus:ring-1 focus:ring-indigo-500 focus:outline-none">
                             @error('form.email') <p class="text-red-400 text-xs mt-1">{{ $message }}</p> @enderror
                         </div>
                         <div>
@@ -186,7 +256,7 @@
                             </label>
                             <input wire:model="form.password" type="password"
                                 placeholder="{{ $selectedUserId ? '••••••••' : 'Min. 8 caractères' }}"
-                                class="w-full bg-white dark:bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm rounded-lg px-3 py-2.5 focus:ring-1 focus:ring-indigo-500 focus:outline-none">
+                                class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm rounded-lg px-3 py-2.5 focus:ring-1 focus:ring-indigo-500 focus:outline-none">
                             @error('form.password') <p class="text-red-400 text-xs mt-1">{{ $message }}</p> @enderror
                         </div>
                         <div>
@@ -204,14 +274,14 @@
                         <div>
                             <label class="text-xs font-medium text-slate-400 mb-1.5 block">Téléphone</label>
                             <input wire:model="form.phone" type="text"
-                                class="w-full bg-white dark:bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm rounded-lg px-3 py-2.5 focus:ring-1 focus:ring-indigo-500 focus:outline-none">
+                                class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm rounded-lg px-3 py-2.5 focus:ring-1 focus:ring-indigo-500 focus:outline-none">
                         </div>
 
                         @if($form['role'] === 'client')
-                            <div class="col-span-2">
+                            <div class="col-span-1 sm:col-span-2">
                                 <label class="text-xs font-medium text-slate-400 mb-1.5 block">Client marchand associé</label>
                                 <select wire:model="form.client_id"
-                                    class="w-full bg-white dark:bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm rounded-lg px-3 py-2.5 focus:ring-1 focus:ring-indigo-500 focus:outline-none">
+                                    class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm rounded-lg px-3 py-2.5 focus:ring-1 focus:ring-indigo-500 focus:outline-none">
                                     <option value="">Sélectionner un client</option>
                                     @foreach($clients as $c)
                                         <option value="{{ $c->id }}">{{ $c->name }}</option>
@@ -220,10 +290,10 @@
                             </div>
                         @endif
 
-                        <div>
+                        <div class="col-span-1 sm:col-span-2">
                             <label class="text-xs font-medium text-slate-400 mb-1.5 block">Statut</label>
                             <select wire:model="form.status"
-                                class="w-full bg-white dark:bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm rounded-lg px-3 py-2.5 focus:ring-1 focus:ring-indigo-500 focus:outline-none">
+                                class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm rounded-lg px-3 py-2.5 focus:ring-1 focus:ring-indigo-500 focus:outline-none">
                                 <option value="active">Actif</option>
                                 <option value="inactive">Inactif</option>
                             </select>

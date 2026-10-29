@@ -3,6 +3,7 @@
 namespace App\Livewire\Clients;
 
 use App\Models\Client;
+use App\Models\User;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -19,7 +20,9 @@ class ClientList extends Component
     public string $statusFilter = '';
     public bool $showModal = false;
     public bool $showDetailModal = false;
+    public bool $showAssignCloserModal = false;
     public ?int $selectedClientId = null;
+    public array $selectedCloserIds = [];
 
     public array $form = [
         'name'               => '',
@@ -28,7 +31,6 @@ class ClientList extends Component
         'address'            => '',
         'status'             => Client::STATUS_ACTIVE,
         'shopify_shop_url'   => '',
-        'shopify_access_token' => '',
     ];
 
     protected array $rules = [
@@ -37,8 +39,7 @@ class ClientList extends Component
         'form.phone'   => 'nullable|string|max:50',
         'form.address' => 'nullable|string',
         'form.status'  => 'required|in:active,inactive',
-        'form.shopify_shop_url'     => 'nullable|url|max:255',
-        'form.shopify_access_token' => 'nullable|string|max:255',
+        'form.shopify_shop_url' => 'nullable|url|max:255',
     ];
 
     public function updatingSearch(): void { $this->resetPage(); }
@@ -55,7 +56,6 @@ class ClientList extends Component
     {
         $client = Client::findOrFail($id);
         $this->form = $client->only(['name', 'email', 'phone', 'address', 'status', 'shopify_shop_url']);
-        $this->form['shopify_access_token'] = '';
         $this->selectedClientId = $id;
         $this->showModal = true;
     }
@@ -71,10 +71,6 @@ class ClientList extends Component
         $this->validate();
 
         $data = $this->form;
-        // Ne pas écraser le token si on le laisse vide lors d'une édition
-        if ($this->selectedClientId && empty($data['shopify_access_token'])) {
-            unset($data['shopify_access_token']);
-        }
 
         if ($this->selectedClientId) {
             Client::findOrFail($this->selectedClientId)->update($data);
@@ -104,9 +100,50 @@ class ClientList extends Component
         session()->flash('success', 'Client supprimé.');
     }
 
+    // =========================================================================
+    // Gestion de l'affectation des closeurs
+    // =========================================================================
+
+    public function openAssignCloserModal(int $clientId): void
+    {
+        if (!auth()->user()->isAdmin()) {
+            session()->flash('error', 'Seul un administrateur peut affecter des closeurs.');
+            return;
+        }
+
+        $this->selectedClientId = $clientId;
+        $client = Client::with('closingAgents')->findOrFail($clientId);
+        $this->selectedCloserIds = $client->closingAgents->pluck('id')->map(fn($id) => (string) $id)->toArray();
+        $this->showAssignCloserModal = true;
+    }
+
+    public function saveCloserAssignment(): void
+    {
+        if (!auth()->user()->isAdmin()) {
+            session()->flash('error', 'Seul un administrateur peut affecter des closeurs.');
+            $this->showAssignCloserModal = false;
+            return;
+        }
+
+        if (!$this->selectedClientId) {
+            $this->showAssignCloserModal = false;
+            return;
+        }
+
+        $client = Client::findOrFail($this->selectedClientId);
+        // sync() remplace l'assignation complète (retire les anciens, ajoute les nouveaux)
+        $client->closingAgents()->sync(
+            collect($this->selectedCloserIds)->filter()->map(fn($id) => (int) $id)->toArray()
+        );
+        session()->flash('success', 'Closeurs assignés avec succès.');
+        $this->showAssignCloserModal = false;
+        $this->reset('selectedCloserIds', 'selectedClientId');
+    }
+
     public function render()
     {
         $clients = Client::withCount(['orders', 'products'])
+            ->with('closingAgents')
             ->when($this->search, fn($q) => $q->where(function ($q) {
                 $q->where('name', 'like', "%{$this->search}%")
                   ->orWhere('email', 'like', "%{$this->search}%")
@@ -124,9 +161,17 @@ class ClientList extends Component
         ];
 
         $selectedClient = $this->selectedClientId
-            ? Client::withCount(['orders', 'products'])->with(['orders' => fn($q) => $q->latest()->take(5)])->find($this->selectedClientId)
+            ? Client::withCount(['orders', 'products'])
+                ->with(['orders' => fn($q) => $q->latest()->take(5), 'closingAgents'])
+                ->find($this->selectedClientId)
             : null;
 
-        return view('livewire.clients.client-list', compact('clients', 'stats', 'selectedClient'));
+        // Liste des agents de closing actifs (pour la modale d'assignation)
+        $closingAgentsList = User::withRole(User::ROLE_CLOSING_AGENT)
+            ->active()
+            ->orderBy('name')
+            ->get();
+
+        return view('livewire.clients.client-list', compact('clients', 'stats', 'selectedClient', 'closingAgentsList'));
     }
 }

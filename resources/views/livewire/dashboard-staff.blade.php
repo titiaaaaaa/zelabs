@@ -7,12 +7,11 @@
         <div>
             <h2 class="text-xl font-bold text-slate-900 dark:text-white">Bonjour, {{ auth()->user()->name }} 👋</h2>
             <p class="text-sm text-slate-400">
-                @if(auth()->user()->isDeliveryAgent())
-                    Agent de Livraison
-                @elseif(auth()->user()->isClosingAgent())
+                @if(auth()->user()->isClosingAgent())
                     Agent de Closing
-                @endif
-                 — Voici vos performances d'aujourd'hui
+                @elseif(auth()->user()->isStockManager())
+                    Gestionnaire de Stock
+                @endif - Voici vos performances d'aujourd'hui
             </p>
         </div>
     </div>

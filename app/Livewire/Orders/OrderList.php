@@ -29,6 +29,9 @@ class OrderList extends Component
         'delivery_agent_id' => '',
         'shipping_fee' => '',
     ];
+    
+    // Notes éditables par commande (pour les closeurs)
+    public array $orderNotes = [];
 
     // Formulaire création/édition
     public array $form = [
@@ -86,9 +89,18 @@ class OrderList extends Component
 
     /**
      * Open the assignment modal for a confirmed or prepared order.
+     * Réservé aux admins et à l'accueil uniquement
      */
     public function openAssignModal(int $orderId): void
     {
+        $user = auth()->user();
+        
+        // Seuls admin et accueil peuvent affecter des livreurs
+        if (!$user->isAdmin() && !$user->isAccueil()) {
+            session()->flash('error', 'Seuls les administrateurs et l\'accueil peuvent affecter des livreurs.');
+            return;
+        }
+        
         $order = Order::findOrFail($orderId);
         $this->selectedOrderId = $orderId;
         $this->assignForm = [
@@ -100,9 +112,18 @@ class OrderList extends Component
 
     /**
      * Assign a delivery agent and create/update the delivery record.
+     * Réservé aux admins et à l'accueil uniquement
      */
     public function assignDelivery(): void
     {
+        $user = auth()->user();
+        
+        // Seuls admin et accueil peuvent affecter des livreurs
+        if (!$user->isAdmin() && !$user->isAccueil()) {
+            session()->flash('error', 'Seuls les administrateurs et l\'accueil peuvent affecter des livreurs.');
+            return;
+        }
+        
         $this->validate();
         $order = Order::findOrFail($this->selectedOrderId);
 
@@ -126,18 +147,24 @@ class OrderList extends Component
 
     public function saveOrder(): void
     {
-        if (auth()->user()->isClient()) {
-            session()->flash('error', 'Action non autorisée en tant que client.');
+        $user = auth()->user();
+
+        if ($user->isClient() || $user->isAccueil()) {
+            session()->flash('error', 'Action non autorisée.');
             return;
         }
 
         $this->validate();
 
+        $data = $this->form;
+
         if ($this->selectedOrderId) {
-            Order::findOrFail($this->selectedOrderId)->update($this->form);
+            Order::findOrFail($this->selectedOrderId)->update($data);
             session()->flash('success', 'Commande mise à jour.');
         } else {
-            Order::create($this->form);
+            $client = Client::find($data['client_id'] ?? null);
+            $data['assigned_closer_id'] = $client?->closingAgents()->first()?->id;
+            Order::create($data);
             session()->flash('success', 'Commande créée.');
         }
 
@@ -180,12 +207,46 @@ class OrderList extends Component
         };
     }
 
-    public function render()
+    public function canEditNotes(): bool
+    {
+        return auth()->user()->isClosingAgent();
+    }
+
+    public function canEdit(): bool
     {
         $user = auth()->user();
 
-        $orders = Order::with(['client', 'items'])
+        return $user->isAdmin() || $user->isClosingAgent() || $user->isStockManager();
+    }
+    
+    /**
+     * Sauvegarder les notes d'une commande spécifique (pour les closeurs)
+     */
+    public function saveNotes(int $orderId): void
+    {
+        if (!$this->canEditNotes()) {
+            session()->flash('error', 'Seuls les closeurs peuvent modifier les commentaires.');
+            return;
+        }
+
+        $order = Order::findOrFail($orderId);
+        $order->update(['notes' => $this->orderNotes[$orderId] ?? null]);
+        
+        session()->flash('success', 'Commentaire enregistré.');
+    }
+
+    public function render()
+    {
+        /** @var \App\Models\User $user */
+        $user = auth()->user();
+
+        $assignedClientIds = $user->isClosingAgent()
+            ? $user->assignedClients()->pluck('clients.id')
+            : collect();
+
+        $ordersQuery = Order::with(['client', 'items.product'])
             ->when($user->isClient(), fn($q) => $q->where('client_id', $user->client_id))
+            ->when($user->isClosingAgent(), fn($q) => $q->whereIn('client_id', $assignedClientIds))
             ->when($this->search, fn($q) => $q->where(function ($q) {
                 $q->where('customer_name', 'like', "%{$this->search}%")
                   ->orWhere('customer_phone', 'like', "%{$this->search}%")
@@ -193,10 +254,22 @@ class OrderList extends Component
             }))
             ->when($this->statusFilter, fn($q) => $q->where('status', $this->statusFilter))
             ->when(!$user->isClient() && $this->clientFilter, fn($q) => $q->where('client_id', $this->clientFilter))
-            ->latest()
-            ->paginate(15);
+            ->latest();
 
-        $baseQuery = Order::query()->when($user->isClient(), fn($q) => $q->where('client_id', $user->client_id));
+        $orders = (clone $ordersQuery)->paginate(15);
+        
+        // Pré-charger les notes existantes pour les closeurs
+        if ($this->canEditNotes()) {
+            foreach ($orders as $order) {
+                if (!isset($this->orderNotes[$order->id])) {
+                    $this->orderNotes[$order->id] = $order->notes;
+                }
+            }
+        }
+
+        $baseQuery = Order::query()
+            ->when($user->isClient(), fn($q) => $q->where('client_id', $user->client_id))
+            ->when($user->isClosingAgent(), fn($q) => $q->whereIn('client_id', $assignedClientIds));
 
         $stats = [
             'total'    => (clone $baseQuery)->count(),
@@ -205,7 +278,9 @@ class OrderList extends Component
             'new'      => (clone $baseQuery)->where('status', Order::STATUS_NEW)->count(),
         ];
 
-        $clients  = Client::orderBy('name')->get();
+        $clients  = Client::orderBy('name')
+            ->when($user->isClosingAgent(), fn($q) => $q->whereIn('id', $assignedClientIds))
+            ->get();
         $statuses = Order::ALL_STATUSES;
         $selectedOrder = $this->selectedOrderId ? Order::with(['client', 'items.product', 'delivery'])->find($this->selectedOrderId) : null;
 

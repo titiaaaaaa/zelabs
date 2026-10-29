@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+    'shopify' => [
+        'api_version'   => env('SHOPIFY_API_VERSION', '2025-01'),
+        'client_id'     => env('SHOPIFY_CLIENT_ID'),
+        'client_secret' => env('SHOPIFY_CLIENT_SECRET'),
+        'redirect_uri'  => env('SHOPIFY_REDIRECT_URI'),
+        'scopes'        => env('SHOPIFY_SCOPES', 'read_products,read_orders,read_inventory'),
+    ],
+
 ];

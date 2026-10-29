@@ -81,7 +81,8 @@ class Product extends Model
     public function scopeLowStock(Builder $query): Builder
     {
         return $query->whereHas('stock', function (Builder $q) {
-            $q->whereColumn('quantity', '<=', 'alert_threshold');
+            $q->where('quantity', '>', 0)
+              ->whereColumn('quantity', '<=', 'alert_threshold');
         });
     }
 
@@ -111,6 +112,14 @@ class Product extends Model
     public function scopeInCategory(Builder $query, string $category): Builder
     {
         return $query->where('category', $category);
+    }
+
+    /**
+     * Produits qui sont dans au moins une boutique active
+     */
+    public function scopeInActiveStores(Builder $query): Builder
+    {
+        return $query->whereHas('stores');
     }
 
     // =========================================================================

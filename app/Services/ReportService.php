@@ -7,7 +7,7 @@ use App\Models\Delivery;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\StockMovement;
-use Illuminate\Support\Carbon;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -16,12 +16,12 @@ class ReportService
     /**
      * Génère les données d'un rapport pour une période donnée.
      *
-     * @param  Carbon       $from
-     * @param  Carbon       $to
-     * @param  int|null     $clientId  null = toutes les données (admin)
+     * @param  CarbonInterface $from
+     * @param  CarbonInterface $to
+     * @param  int|null        $clientId  null = toutes les données (admin)
      * @return array
      */
-    public function generate(Carbon $from, Carbon $to, ?int $clientId = null): array
+    public function generate(CarbonInterface $from, CarbonInterface $to, ?int $clientId = null): array
     {
         $baseQuery = Order::whereBetween('created_at', [$from->startOfDay(), $to->endOfDay()]);
         if ($clientId) {
@@ -127,7 +127,7 @@ class ReportService
     }
 
     /**
-     * Génère un fichier Excel (XML SpreadsheetML — compatible Excel, LibreOffice, Google Sheets).
+     * Génère un fichier Excel (XML SpreadsheetML - compatible Excel, LibreOffice, Google Sheets).
      * Pas besoin de ext-gd ni de PhpSpreadsheet.
      */
     public function toExcel(array $data): string

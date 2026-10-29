@@ -42,8 +42,17 @@ class DeliveryList extends Component
     public function updatingAgentFilter(): void { $this->resetPage(); }
 
     // Ouvrir modal affectation livreur sur une commande confirmée
+    // Réservé aux admins et à l'accueil uniquement
     public function openAssignModal(int $orderId): void
     {
+        $user = auth()->user();
+        
+        // Seuls admin et accueil peuvent affecter des livreurs
+        if (!$user->isAdmin() && !$user->isAccueil()) {
+            session()->flash('error', 'Seuls les administrateurs et l\'accueil peuvent affecter des livreurs.');
+            return;
+        }
+        
         $this->selectedOrderId = $orderId;
         $order = Order::with('delivery')->findOrFail($orderId);
         $this->assignForm = [
@@ -55,6 +64,14 @@ class DeliveryList extends Component
 
     public function assignDelivery(): void
     {
+        $user = auth()->user();
+        
+        // Seuls admin et accueil peuvent affecter des livreurs
+        if (!$user->isAdmin() && !$user->isAccueil()) {
+            session()->flash('error', 'Seuls les administrateurs et l\'accueil peuvent affecter des livreurs.');
+            return;
+        }
+        
         $this->validate([
             'assignForm.delivery_agent_id' => 'required|exists:users,id',
             'assignForm.shipping_fee'      => 'nullable|numeric|min:0',
@@ -185,64 +202,37 @@ class DeliveryList extends Component
     public function render()
     {
         $user = auth()->user();
-        $isDeliveryAgent = $user->isDeliveryAgent();
-        $isAdminOrClosingAgent = $user->isAdmin() || $user->isClosingAgent();
+        $isAdminOrClosingAgent = $user->isAdmin() || $user->isAccueil();
 
         $pendingAssignment = null;
         $assignedOrders = null;
 
-        if ($isDeliveryAgent) {
-            // Commandes préparées/expédiées affectées au livreur connecté
-            $assignedOrders = Order::with(['client', 'items.product'])
-                ->where('assigned_delivery_id', $user->id)
-                ->whereIn('status', [Order::STATUS_SHIPPED, Order::STATUS_IN_DELIVERY, Order::STATUS_CONFIRMED, Order::STATUS_PREPARED])
-                ->latest()
-                ->get();
+        // Toutes les livraisons (admin, accueil, closing)
+        $pendingAssignment = Order::whereIn('status', [Order::STATUS_CONFIRMED, Order::STATUS_PREPARED])
+            ->with('client')
+            ->whereDoesntHave('delivery', fn($q) => $q->whereIn('status', [
+                Delivery::STATUS_PENDING, Delivery::STATUS_IN_PROGRESS, Delivery::STATUS_DELIVERED
+            ]))
+            ->latest()
+            ->get();
 
-            $deliveries = Delivery::with(['order.client', 'order.items.product'])
-                ->where('delivery_agent_id', $user->id)
-                ->when($this->search, fn($q) => $q->whereHas('order', function ($q) {
-                    $q->where('customer_name', 'like', "%{$this->search}%")
-                      ->orWhere('customer_phone', 'like', "%{$this->search}%");
-                }))
-                ->when($this->statusFilter, fn($q) => $q->where('status', $this->statusFilter))
-                ->latest()
-                ->paginate(15);
+        // Toutes les livraisons
+        $deliveries = Delivery::with(['order.client', 'agent'])
+            ->when($this->search, fn($q) => $q->whereHas('order', function ($q) {
+                $q->where('customer_name', 'like', "%{$this->search}%")
+                  ->orWhere('customer_phone', 'like', "%{$this->search}%");
+            }))
+            ->when($this->statusFilter, fn($q) => $q->where('status', $this->statusFilter))
+            ->when($this->agentFilter, fn($q) => $q->where('delivery_agent_id', $this->agentFilter))
+            ->latest()
+            ->paginate(15);
 
-            $stats = [
-                'pending'     => Delivery::where('delivery_agent_id', $user->id)->pending()->count(),
-                'in_progress' => Delivery::where('delivery_agent_id', $user->id)->where('status', Delivery::STATUS_IN_PROGRESS)->count(),
-                'delivered'   => Delivery::where('delivery_agent_id', $user->id)->successful()->count(),
-                'failed'      => Delivery::where('delivery_agent_id', $user->id)->failed()->count(),
-            ];
-        } else {
-            // Commandes prêtes à être assignées
-            $pendingAssignment = Order::whereIn('status', [Order::STATUS_CONFIRMED, Order::STATUS_PREPARED])
-                ->with('client')
-                ->whereDoesntHave('delivery', fn($q) => $q->whereIn('status', [
-                    Delivery::STATUS_PENDING, Delivery::STATUS_IN_PROGRESS, Delivery::STATUS_DELIVERED
-                ]))
-                ->latest()
-                ->get();
-
-            // Toutes les livraisons
-            $deliveries = Delivery::with(['order.client', 'agent'])
-                ->when($this->search, fn($q) => $q->whereHas('order', function ($q) {
-                    $q->where('customer_name', 'like', "%{$this->search}%")
-                      ->orWhere('customer_phone', 'like', "%{$this->search}%");
-                }))
-                ->when($this->statusFilter, fn($q) => $q->where('status', $this->statusFilter))
-                ->when($this->agentFilter, fn($q) => $q->where('delivery_agent_id', $this->agentFilter))
-                ->latest()
-                ->paginate(15);
-
-            $stats = [
-                'pending'     => Delivery::pending()->count(),
-                'in_progress' => Delivery::where('status', Delivery::STATUS_IN_PROGRESS)->count(),
-                'delivered'   => Delivery::successful()->count(),
-                'failed'      => Delivery::failed()->count(),
-            ];
-        }
+        $stats = [
+            'pending'     => Delivery::pending()->count(),
+            'in_progress' => Delivery::where('status', Delivery::STATUS_IN_PROGRESS)->count(),
+            'delivered'   => Delivery::successful()->count(),
+            'failed'      => Delivery::failed()->count(),
+        ];
 
         $agents   = User::withRole(User::ROLE_DELIVERY_AGENT)->active()->get();
         $statuses = [
@@ -264,7 +254,7 @@ class DeliveryList extends Component
         return view('livewire.deliveries.delivery-list', compact(
             'deliveries', 'stats', 'agents', 'statuses',
             'pendingAssignment', 'selectedDelivery', 'selectedOrder',
-            'isDeliveryAgent', 'isAdminOrClosingAgent', 'assignedOrders'
+            'isAdminOrClosingAgent', 'assignedOrders'
         ));
     }
 }

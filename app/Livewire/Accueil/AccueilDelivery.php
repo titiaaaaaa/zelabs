@@ -12,7 +12,7 @@ use Livewire\Component;
 use Livewire\WithPagination;
 
 #[Layout('components.layouts.app')]
-#[Title('Accueil - Affected & Remise Livraisons')]
+#[Title('Accueil - Affectation & Remise de colis')]
 class AccueilDelivery extends Component
 {
     use WithPagination;

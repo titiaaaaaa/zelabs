@@ -11,7 +11,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithPagination;
 
-#[Layout('layouts.app')]
+#[Layout('components.layouts.app')]
 #[Title('Catalogue Produits')]
 class ProductList extends Component
 {
@@ -61,7 +61,7 @@ class ProductList extends Component
                 : $query->whereKey([]);
         }
 
-        return $query;
+        return $query->inActiveStores();
     }
 
     public function openCreateModal(): void
